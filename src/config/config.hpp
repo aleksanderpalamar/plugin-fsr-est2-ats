@@ -1,6 +1,7 @@
 #pragma once
 
 #include "upscale/upscale_mode.hpp"
+#include "upscale/upscale_quality.hpp"
 
 #include <iosfwd>
 #include <string>
@@ -50,6 +51,7 @@ struct Config {
     PhotorealSettings photoreal;
     RaytracingSettings raytracing;
     upscale::UpscaleMode upscale_mode = upscale::UpscaleMode::Off;
+    upscale::QualityProfile upscale_quality = upscale::QualityProfile::Custom;
     std::string lut_path;
 };
 

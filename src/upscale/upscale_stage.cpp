@@ -115,6 +115,7 @@ bool UpscaleStage::ensure_session(temporal::RenderSize render, temporal::RenderS
     opened_render_ = render;
     opened_output_ = output;
     pending_reset_ = true;
+    if (auto advice = profile_advice(profile_, render, output); !advice.empty()) note(advice);
     if (!can_upscale(render, output)) return refuse_oversized(render, output);
     auto status = session_.open({render, output, true, true});
     ready_ = status == UpscaleStatus::Ready;

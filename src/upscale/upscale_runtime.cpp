@@ -39,11 +39,12 @@ std::unique_ptr<UpscalingBackend> make_backend(const SwapchainAccess& access) {
 
 void start(Runtime& state, const SwapchainAccess& access) {
     state.tried = true;
-    auto mode = load_config().upscale_mode;
+    auto config = load_config();
+    auto mode = config.upscale_mode;
     if (mode == UpscaleMode::Off) return;
     state.backend = make_backend(access);
     if (!state.backend) return;
-    state.stage = std::make_unique<UpscaleStage>(*state.backend, mode);
+    state.stage = std::make_unique<UpscaleStage>(*state.backend, mode, config.upscale_quality);
     if (FAILED(state.stage->initialize(access.device.Get(), module_directory() / L"NeuralFX" / L"shaders"))) {
         log("Upscale: the shaders could not be created");
         state.stage.reset();
@@ -59,6 +60,7 @@ void start(Runtime& state, const SwapchainAccess& access) {
     state.active = true;
     state.device = access.device;
     log(mode == UpscaleMode::Strict ? "Upscale: enabled in strict mode" : "Upscale: enabled in auto mode");
+    log(std::string("Upscale: quality profile ") + profile_name(config.upscale_quality));
 }
 
 void stop(Runtime& state) noexcept {

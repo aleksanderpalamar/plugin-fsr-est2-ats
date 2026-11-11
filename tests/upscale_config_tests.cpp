@@ -3,6 +3,7 @@
 #include <iostream>
 #include <sstream>
 
+using neuralfx::upscale::QualityProfile;
 using neuralfx::upscale::UpscaleMode;
 
 namespace {
@@ -30,6 +31,22 @@ int invalid_case() {
     return mode_of("upscale_mode=strict\nupscale_mode=bogus\n") == UpscaleMode::Strict ? 0 : 31;
 }
 
+QualityProfile profile_of(const char* text) {
+    std::istringstream input(text);
+    return neuralfx::parse_config(input).upscale_quality;
+}
+
+int profile_case() {
+    std::istringstream empty;
+    if (neuralfx::parse_config(empty).upscale_quality != QualityProfile::Custom) return 50;
+    if (profile_of("upscale_quality=quality\n") != QualityProfile::Quality) return 51;
+    if (profile_of("upscale_quality=balanced\n") != QualityProfile::Balanced) return 52;
+    if (profile_of("upscale_quality=performance\n") != QualityProfile::Performance) return 53;
+    if (profile_of("upscale_quality=ultra_performance\n") != QualityProfile::UltraPerformance) return 54;
+    if (profile_of("upscale_quality=ultra\n") != QualityProfile::Custom) return 55;
+    return profile_of("upscale_quality=quality\nupscale_quality=bogus\n") == QualityProfile::Quality ? 0 : 56;
+}
+
 int live_case() {
     neuralfx::Config active;
     neuralfx::Config reloaded;
@@ -41,7 +58,7 @@ int live_case() {
 }
 
 int main() {
-    for (auto test_case : {defaults_case, values_case, invalid_case, live_case}) {
+    for (auto test_case : {defaults_case, values_case, invalid_case, profile_case, live_case}) {
         if (int code = test_case(); code != 0) {
             std::cerr << "upscale_config case failed: " << code << '\n';
             return code;

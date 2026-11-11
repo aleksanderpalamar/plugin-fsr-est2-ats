@@ -8,6 +8,7 @@
 #include "temporal/scene_tracker.hpp"
 #include "upscale/frame_capture.hpp"
 #include "upscale/motion_trigger.hpp"
+#include "upscale/quality_profile.hpp"
 #include "upscale/resolve_replacement.hpp"
 #include "upscale/upscale_counters.hpp"
 #include "upscale/upscale_session.hpp"
@@ -20,7 +21,8 @@
 namespace neuralfx::upscale {
 class UpscaleStage final : public temporal::PassListener {
 public:
-    UpscaleStage(UpscalingBackend& backend, UpscaleMode mode) noexcept : session_(backend, mode) {}
+    UpscaleStage(UpscalingBackend& backend, UpscaleMode mode, QualityProfile profile = QualityProfile::Custom) noexcept
+        : session_(backend, mode), profile_(profile) {}
     HRESULT initialize(ID3D11Device* device, const std::filesystem::path& shader_directory);
     temporal::DrawDecision first_draw(ID3D11DeviceContext* context, const temporal::PassEvent& event) noexcept override;
     void begin_frame() noexcept;
@@ -38,6 +40,7 @@ private:
     void report_failure(UpscaleStatus status, const FrameContract& contract) noexcept;
 
     UpscaleSession session_;
+    QualityProfile profile_;
     MotionTrigger capture_trigger_;
     FrameCapture capture_{module_directory() / L"NeuralFX" / L"captures"};
     diagnostics::TraceTrigger capture_request_{module_directory() / L"NeuralFX" / L"fsr-capture"};

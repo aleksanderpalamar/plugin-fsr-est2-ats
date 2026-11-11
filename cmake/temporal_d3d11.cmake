@@ -1,5 +1,6 @@
 add_library(neuralfx_upscale_host STATIC src/upscale/resolve_replacement.cpp src/upscale/upscale_stage.cpp
     src/upscale/upscale_runtime.cpp src/upscale/device_ownership.cpp src/upscale/history_reset.cpp src/dxgi/swapchain_access.cpp
+    src/game/game_scale_variables.cpp src/game/render_scale_runtime.cpp
     src/renderer/upscale_inputs.cpp src/renderer/blit_pass.cpp src/renderer/depth_to_float_pass.cpp
     src/renderer/resolve_frame_pass.cpp src/renderer/camera_frame_slot.cpp src/renderer/camera_motion_pass.cpp
     src/renderer/motion_targets.cpp src/renderer/compute_state.cpp src/upscale/frame_capture.cpp src/upscale/texture_readback.cpp src/upscale/texel_size.cpp
@@ -260,3 +261,15 @@ target_compile_definitions(neuralfx_perf_monitor_tests PRIVATE UNICODE _UNICODE 
 target_include_directories(neuralfx_perf_monitor_tests PRIVATE src)
 target_link_libraries(neuralfx_perf_monitor_tests PRIVATE neuralfx_performance neuralfx_config neuralfx_upscale d3d11 dxguid user32)
 add_test(NAME neuralfx_perf_monitor_tests COMMAND neuralfx_perf_monitor_tests)
+
+add_executable(neuralfx_game_scale_variables_tests
+    tests/game_scale_variables_tests.cpp
+    src/game/game_scale_variables.cpp
+    src/game/render_scale_runtime.cpp
+    src/common/logger.cpp
+)
+target_compile_features(neuralfx_game_scale_variables_tests PRIVATE cxx_std_20)
+target_compile_definitions(neuralfx_game_scale_variables_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_include_directories(neuralfx_game_scale_variables_tests PRIVATE src)
+target_link_libraries(neuralfx_game_scale_variables_tests PRIVATE neuralfx_upscale)
+add_test(NAME neuralfx_game_scale_variables_tests COMMAND neuralfx_game_scale_variables_tests)

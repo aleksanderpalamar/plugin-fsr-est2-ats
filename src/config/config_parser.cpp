@@ -90,7 +90,7 @@ constexpr std::array upscale_modes{
 };
 
 constexpr std::array upscale_qualities{
-    Choice<upscale::QualityProfile>{"custom", upscale::QualityProfile::Custom},
+    Choice<upscale::QualityProfile>{"off", upscale::QualityProfile::Off},
     Choice<upscale::QualityProfile>{"quality", upscale::QualityProfile::Quality},
     Choice<upscale::QualityProfile>{"balanced", upscale::QualityProfile::Balanced},
     Choice<upscale::QualityProfile>{"performance", upscale::QualityProfile::Performance},

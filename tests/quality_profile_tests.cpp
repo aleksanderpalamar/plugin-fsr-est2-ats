@@ -1,6 +1,8 @@
 #include "upscale/quality_profile.hpp"
 
+#include <cmath>
 #include <iostream>
+#include <string>
 
 using namespace neuralfx::upscale;
 using neuralfx::temporal::RenderSize;
@@ -17,40 +19,45 @@ int sizes_follow_the_amd_ratios() {
     if (!is(render_size_for(QualityProfile::Balanced, full_hd), 1129, 635)) return 11;
     if (!is(render_size_for(QualityProfile::Performance, full_hd), 960, 540)) return 12;
     if (!is(render_size_for(QualityProfile::UltraPerformance, full_hd), 640, 360)) return 13;
-    return is(render_size_for(QualityProfile::Custom, full_hd), 1920, 1080) ? 0 : 14;
+    return is(render_size_for(QualityProfile::Off, full_hd), 1920, 1080) ? 0 : 14;
 }
 
-int matching_render_needs_no_advice() {
+int scales_are_the_inverse_ratios() {
+    if (std::fabs(render_scale(QualityProfile::Quality) - 1.0f / 1.5f) > 1e-6f) return 15;
+    if (std::fabs(render_scale(QualityProfile::UltraPerformance) - 1.0f / 3.0f) > 1e-6f) return 16;
+    return render_scale(QualityProfile::Off) == 1.0f ? 0 : 17;
+}
+
+int matching_render_fits() {
     if (fit_of(QualityProfile::Quality, {1280, 720}, full_hd) != ProfileFit::Matches) return 20;
-    if (fit_of(QualityProfile::Quality, {1281, 719}, full_hd) != ProfileFit::Matches) return 21;
-    return profile_advice(QualityProfile::Quality, {1280, 720}, full_hd).empty() ? 0 : 22;
+    return fit_of(QualityProfile::Quality, {1281, 719}, full_hd) == ProfileFit::Matches ? 0 : 21;
 }
 
-int custom_never_gives_advice() {
-    if (fit_of(QualityProfile::Custom, {1440, 1080}, full_hd) != ProfileFit::NotApplicable) return 30;
-    return profile_advice(QualityProfile::Custom, {1440, 1080}, full_hd).empty() ? 0 : 31;
+int off_has_no_fit() {
+    return fit_of(QualityProfile::Off, {1440, 1080}, full_hd) == ProfileFit::NotApplicable ? 0 : 30;
 }
 
-int different_render_is_reported() {
+int different_render_differs() {
     if (fit_of(QualityProfile::Quality, {1440, 1080}, full_hd) != ProfileFit::Differs) return 40;
-    if (fit_of(QualityProfile::Quality, {1283, 720}, full_hd) != ProfileFit::Differs) return 41;
-    auto advice = profile_advice(QualityProfile::Quality, {1440, 1080}, full_hd);
-    for (const char* part : {"quality", "1280x720", "r_scale_x 0.667", "r_scale_y 0.667", "1440x1080"})
-        if (advice.find(part) == std::string::npos) return 42;
-    return 0;
+    return fit_of(QualityProfile::Quality, {1283, 720}, full_hd) == ProfileFit::Differs ? 0 : 41;
+}
+
+int profile_turns_upscaling_on() {
+    if (requested_mode(UpscaleMode::Auto, QualityProfile::Off)) return 60;
+    if (requested_mode(UpscaleMode::Off, QualityProfile::Quality)) return 61;
+    if (requested_mode(UpscaleMode::Auto, QualityProfile::Performance) != UpscaleMode::Auto) return 62;
+    return requested_mode(UpscaleMode::Strict, QualityProfile::Balanced) == UpscaleMode::Strict ? 0 : 63;
 }
 
 int names_round_trip() {
-    for (auto profile : {QualityProfile::Custom, QualityProfile::Quality, QualityProfile::Balanced,
-             QualityProfile::Performance, QualityProfile::UltraPerformance})
-        if (profile_name(profile) == nullptr) return 50;
-    return std::string(profile_name(QualityProfile::UltraPerformance)) == "ultra_performance" ? 0 : 51;
+    if (std::string(profile_name(QualityProfile::Off)) != "off") return 51;
+    return std::string(profile_name(QualityProfile::UltraPerformance)) == "ultra_performance" ? 0 : 52;
 }
 }
 
 int main() {
-    for (auto test_case : {sizes_follow_the_amd_ratios, matching_render_needs_no_advice, custom_never_gives_advice,
-             different_render_is_reported, names_round_trip}) {
+    for (auto test_case : {sizes_follow_the_amd_ratios, scales_are_the_inverse_ratios, matching_render_fits, off_has_no_fit,
+             different_render_differs, profile_turns_upscaling_on, names_round_trip}) {
         if (int code = test_case(); code != 0) {
             std::cerr << "quality_profile case failed: " << code << '\n';
             return code;

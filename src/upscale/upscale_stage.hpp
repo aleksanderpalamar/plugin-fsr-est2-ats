@@ -8,7 +8,6 @@
 #include "temporal/scene_tracker.hpp"
 #include "upscale/frame_capture.hpp"
 #include "upscale/motion_trigger.hpp"
-#include "upscale/quality_profile.hpp"
 #include "upscale/resolve_replacement.hpp"
 #include "upscale/upscale_counters.hpp"
 #include "performance/cost_stats.hpp"
@@ -20,10 +19,14 @@
 #include <string>
 
 namespace neuralfx::upscale {
+struct FrameSizes {
+    temporal::RenderSize render;
+    temporal::RenderSize output;
+};
+
 class UpscaleStage final : public temporal::PassListener {
 public:
-    UpscaleStage(UpscalingBackend& backend, UpscaleMode mode, QualityProfile profile = QualityProfile::Custom) noexcept
-        : session_(backend, mode), profile_(profile) {}
+    UpscaleStage(UpscalingBackend& backend, UpscaleMode mode) noexcept : session_(backend, mode) {}
     HRESULT initialize(ID3D11Device* device, const std::filesystem::path& shader_directory);
     temporal::DrawDecision first_draw(ID3D11DeviceContext* context, const temporal::PassEvent& event) noexcept override;
     void begin_frame() noexcept;
@@ -31,6 +34,7 @@ public:
     const SessionReport& report() const noexcept { return session_.report(); }
     const UpscaleCounters& counters() const noexcept { return counters_; }
     const performance::CostStats& cost() const noexcept { return cost_; }
+    std::optional<FrameSizes> last_sizes() const noexcept { return sizes_; }
 
 private:
     temporal::DrawDecision on_resolve(ID3D11DeviceContext* context, const temporal::PassEvent& event) noexcept;
@@ -43,7 +47,6 @@ private:
     void report_failure(UpscaleStatus status, const FrameContract& contract) noexcept;
 
     UpscaleSession session_;
-    QualityProfile profile_;
     MotionTrigger capture_trigger_;
     FrameCapture capture_{module_directory() / L"NeuralFX" / L"captures"};
     diagnostics::TraceTrigger capture_request_{module_directory() / L"NeuralFX" / L"fsr-capture"};
@@ -62,5 +65,6 @@ private:
     std::uint64_t notes_ = 0;
     UpscaleCounters counters_;
     performance::CostStats cost_;
+    std::optional<FrameSizes> sizes_;
 };
 }

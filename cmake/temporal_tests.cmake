@@ -56,7 +56,8 @@ add_test(NAME neuralfx_resolve_review_tests COMMAND neuralfx_resolve_review_test
 add_library(neuralfx_upscale STATIC src/upscale/provider_policy.cpp src/upscale/frame_contract.cpp
     src/upscale/upscale_session.cpp src/upscale/upscale_counters.cpp
     src/upscale/capture_images.cpp src/upscale/bmp_writer.cpp src/upscale/motion_trigger.cpp
-    src/upscale/quality_profile.cpp)
+    src/upscale/quality_profile.cpp src/game/cvar_scan.cpp src/game/render_scale_control.cpp
+    src/game/scale_record.cpp)
 target_compile_features(neuralfx_upscale PUBLIC cxx_std_20)
 target_include_directories(neuralfx_upscale PUBLIC src)
 target_link_libraries(neuralfx_upscale PUBLIC neuralfx_temporal)
@@ -81,6 +82,15 @@ add_test(NAME neuralfx_bmp_writer_tests COMMAND neuralfx_bmp_writer_tests)
 add_executable(neuralfx_quality_profile_tests tests/quality_profile_tests.cpp)
 target_link_libraries(neuralfx_quality_profile_tests PRIVATE neuralfx_upscale)
 add_test(NAME neuralfx_quality_profile_tests COMMAND neuralfx_quality_profile_tests)
+add_executable(neuralfx_cvar_scan_tests tests/cvar_scan_tests.cpp)
+target_link_libraries(neuralfx_cvar_scan_tests PRIVATE neuralfx_upscale)
+add_test(NAME neuralfx_cvar_scan_tests COMMAND neuralfx_cvar_scan_tests)
+add_executable(neuralfx_render_scale_control_tests tests/render_scale_control_tests.cpp)
+target_link_libraries(neuralfx_render_scale_control_tests PRIVATE neuralfx_upscale)
+add_test(NAME neuralfx_render_scale_control_tests COMMAND neuralfx_render_scale_control_tests)
+add_executable(neuralfx_scale_record_tests tests/scale_record_tests.cpp)
+target_link_libraries(neuralfx_scale_record_tests PRIVATE neuralfx_upscale)
+add_test(NAME neuralfx_scale_record_tests COMMAND neuralfx_scale_record_tests)
 add_executable(neuralfx_motion_trigger_tests tests/motion_trigger_tests.cpp)
 target_link_libraries(neuralfx_motion_trigger_tests PRIVATE neuralfx_upscale)
 add_test(NAME neuralfx_motion_trigger_tests COMMAND neuralfx_motion_trigger_tests)

@@ -124,7 +124,6 @@ bool UpscaleStage::ensure_session(temporal::RenderSize render, temporal::RenderS
     opened_render_ = render;
     opened_output_ = output;
     pending_reset_ = true;
-    if (auto advice = profile_advice(profile_, render, output); !advice.empty()) note(advice);
     if (!can_upscale(render, output)) return refuse_oversized(render, output);
     auto status = session_.open({render, output, true, true});
     ready_ = status == UpscaleStatus::Ready;
@@ -166,6 +165,7 @@ temporal::DrawDecision UpscaleStage::on_output(ID3D11DeviceContext* context, con
     auto found = bindings(context);
     if (!event.render || !found || !same(size_of(found->color.Get()), *event.render)) return temporal::DrawDecision::Proceed;
     auto output = size_of(found->backbuffer.Get());
+    sizes_ = FrameSizes{*event.render, output};
     ++counters_.outputs;
     if (summary_due(counters_.outputs)) log_summary();
     if (!ensure_session(*event.render, output) || !replaced_ || !event.depth || !event.resolve)

@@ -7,7 +7,7 @@ add_library(neuralfx_upscale_host STATIC src/upscale/resolve_replacement.cpp src
 target_compile_features(neuralfx_upscale_host PUBLIC cxx_std_20)
 target_compile_definitions(neuralfx_upscale_host PUBLIC UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_include_directories(neuralfx_upscale_host PUBLIC src)
-target_link_libraries(neuralfx_upscale_host PUBLIC neuralfx_upscale neuralfx_diagnostics neuralfx_temporal neuralfx_temporal_d3d11 d3d11 ${D3DCOMPILER_LIBRARY})
+target_link_libraries(neuralfx_upscale_host PUBLIC neuralfx_performance neuralfx_upscale neuralfx_diagnostics neuralfx_temporal neuralfx_temporal_d3d11 d3d11 ${D3DCOMPILER_LIBRARY})
 add_library(neuralfx_temporal_d3d11 STATIC src/temporal/scene_tracker.cpp src/temporal/camera_capture.cpp
     src/temporal/scene_hooks.cpp src/temporal/bound_constants.cpp src/temporal/staging_ring.cpp
     src/temporal/resolve_capture.cpp)
@@ -247,3 +247,16 @@ add_executable(neuralfx_texel_size_tests tests/texel_size_tests.cpp src/upscale/
 target_compile_features(neuralfx_texel_size_tests PRIVATE cxx_std_20)
 target_include_directories(neuralfx_texel_size_tests PRIVATE src)
 add_test(NAME neuralfx_texel_size_tests COMMAND neuralfx_texel_size_tests)
+
+add_executable(neuralfx_perf_monitor_tests
+    tests/perf_monitor_tests.cpp
+    src/performance/perf_monitor.cpp
+    src/performance/video_memory.cpp
+    src/common/logger.cpp
+    src/config/config.cpp
+)
+target_compile_features(neuralfx_perf_monitor_tests PRIVATE cxx_std_20)
+target_compile_definitions(neuralfx_perf_monitor_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_include_directories(neuralfx_perf_monitor_tests PRIVATE src)
+target_link_libraries(neuralfx_perf_monitor_tests PRIVATE neuralfx_performance neuralfx_config neuralfx_upscale d3d11 dxguid user32)
+add_test(NAME neuralfx_perf_monitor_tests COMMAND neuralfx_perf_monitor_tests)

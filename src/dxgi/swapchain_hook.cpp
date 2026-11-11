@@ -4,6 +4,7 @@
 #include "dxgi/vtable_patch.hpp"
 #include "diagnostics/frame_tracer.hpp"
 #include "diagnostics/motion_probe.hpp"
+#include "performance/perf_monitor.hpp"
 #include "renderer/renderer.hpp"
 #include "screenshots/integration.hpp"
 #include "common/logger.hpp"
@@ -64,6 +65,7 @@ HRESULT STDMETHODCALLTYPE on_present(IDXGISwapChain* swapchain, UINT interval, U
     if (in_hook || (flags & DXGI_PRESENT_TEST)) return original_present(swapchain, interval, flags);
     in_hook = true;
     for (const auto& line : diagnostics::trace_present_begin()) log(line);
+    performance::perf_present(swapchain);
     set_plugin_present(true);
     FrameStatus frame = FrameStatus::Failed;
     try {

@@ -48,6 +48,7 @@ void STDMETHODCALLTYPE on_set_targets(ID3D11DeviceContext* context, UINT count,
     });
     diagnostics::trace_targets_bound(context);
     temporal::scene_targets_bound(context);
+    refresh_guarded_slots();
 }
 
 void STDMETHODCALLTYPE on_set_targets_and_uavs(ID3D11DeviceContext* context, UINT count,
@@ -61,6 +62,7 @@ void STDMETHODCALLTYPE on_set_targets_and_uavs(ID3D11DeviceContext* context, UIN
     });
     diagnostics::trace_targets_bound(context);
     temporal::scene_targets_bound(context);
+    refresh_guarded_slots();
 }
 }
 

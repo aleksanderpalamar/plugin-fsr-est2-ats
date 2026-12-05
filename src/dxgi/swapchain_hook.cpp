@@ -76,6 +76,7 @@ HRESULT STDMETHODCALLTYPE on_present(IDXGISwapChain* swapchain, UINT interval, U
     diagnostics::present_motion_probe(swapchain);
     set_plugin_present(false);
     HRESULT result = original_present(swapchain, interval, flags);
+    refresh_guarded_slots();
     diagnostics::poll_capture_request();
     diagnostics::trace_present_end(swapchain);
     upscale::upscale_frame_end(swapchain);

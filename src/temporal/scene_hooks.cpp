@@ -9,8 +9,8 @@ struct DrawHook {
     static inline Function original = nullptr;
 
     static void STDMETHODCALLTYPE call(ID3D11DeviceContext* context, Arguments... arguments) noexcept {
-        if (scene_tracker().draw(context) == DrawDecision::Skip) return;
-        original(context, arguments...);
+        if (scene_tracker().draw(context) != DrawDecision::Skip) original(context, arguments...);
+        refresh_guarded_slots();
     }
 
     static bool install(ID3D11DeviceContext* context) noexcept {

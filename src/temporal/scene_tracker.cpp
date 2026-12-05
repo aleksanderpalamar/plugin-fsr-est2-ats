@@ -131,6 +131,16 @@ void SceneTracker::detach(PassListener* listener) noexcept {
     listeners_.erase(std::remove(listeners_.begin(), listeners_.end(), listener), listeners_.end());
 }
 
+void SceneTracker::release_device_resources() noexcept {
+    std::lock_guard lock(mutex_);
+    camera_ = CameraCapture{};
+    resolve_ = ResolveCapture{};
+    depth_.Reset();
+    recording_ = false;
+    captured_ = false;
+    resolved_ = false;
+}
+
 SceneSample SceneTracker::finish_frame(ID3D11DeviceContext* context) noexcept {
     std::lock_guard lock(mutex_);
     if (!recording_) return {};

@@ -78,6 +78,7 @@ int main() {
     const auto& counters = stage.counters();
     if (counters.upscaled == 0) return 20;
     if (counters.contract_invalid != 0 || counters.backend_invalid != 0 || counters.failed != 0) return 21;
+    if (stage.cost().count() != counters.upscaled || stage.cost().max_ms() <= 0.0) return 22;
 #else
     RecordingBackend backend;
     backend.context = gpu.context.Get();

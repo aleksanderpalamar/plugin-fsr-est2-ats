@@ -3,7 +3,10 @@
 #include "config/config.hpp"
 #include "dxgi/swapchain_access.hpp"
 #include "temporal/scene_tracker.hpp"
+#include "game/render_scale_runtime.hpp"
 #include "upscale/device_ownership.hpp"
+#include "upscale/provider_policy.hpp"
+#include "upscale/quality_profile.hpp"
 #include "upscale/upscale_stage.hpp"
 
 #ifdef NEURALFX_HAS_FSR_DX12
@@ -20,6 +23,7 @@ struct Runtime {
     Microsoft::WRL::ComPtr<ID3D11Device> device;
     std::unique_ptr<UpscalingBackend> backend;
     std::unique_ptr<UpscaleStage> stage;
+    std::unique_ptr<game::RenderScaleRuntime> scale;
 };
 
 Runtime& runtime() noexcept {
@@ -39,8 +43,13 @@ std::unique_ptr<UpscalingBackend> make_backend(const SwapchainAccess& access) {
 
 void start(Runtime& state, const SwapchainAccess& access) {
     state.tried = true;
-    auto mode = load_config().upscale_mode;
-    if (mode == UpscaleMode::Off) return;
+    auto config = load_config();
+    auto requested = requested_mode(config.upscale_mode, config.upscale_quality);
+    if (!requested) {
+        game::restore_original_render_scale();
+        return;
+    }
+    auto mode = *requested;
     state.backend = make_backend(access);
     if (!state.backend) return;
     state.stage = std::make_unique<UpscaleStage>(*state.backend, mode);
@@ -58,7 +67,12 @@ void start(Runtime& state, const SwapchainAccess& access) {
     temporal::scene_tracker().set_active(true);
     state.active = true;
     state.device = access.device;
-    log(mode == UpscaleMode::Strict ? "Upscale: enabled in strict mode" : "Upscale: enabled in auto mode");
+    log(std::string("Upscale: enabled with the ") + profile_name(config.upscale_quality) + " profile in " +
+        (mode == UpscaleMode::Strict ? "strict" : "auto") + " mode");
+    if (select_provider(mode, state.backend->providers()).provider)
+        state.scale = std::make_unique<game::RenderScaleRuntime>(config.upscale_quality);
+    else
+        log("Upscale: no FSR provider for this mode; the game's render scale is left unchanged");
 }
 
 void stop(Runtime& state) noexcept {
@@ -105,6 +119,7 @@ void upscale_present(IDXGISwapChain* swapchain) noexcept {
         auto access = access_swapchain(swapchain);
         if (!access || device_ownership(state.device.Get(), access->device.Get()) != DeviceOwnership::Same) return;
         state.stage->observe(temporal::scene_tracker().finish_frame(access->context.Get()));
+        if (auto sizes = state.stage->last_sizes(); sizes && state.scale) state.scale->observe(sizes->render, sizes->output);
     } catch (...) {
         log("Upscale: frame end failed");
     }

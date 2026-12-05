@@ -47,6 +47,7 @@ target_link_libraries(neuralfx_raytracing_gpu_data_tests PRIVATE neuralfx_raytra
 add_test(NAME neuralfx_raytracing_gpu_data_tests COMMAND neuralfx_raytracing_gpu_data_tests)
 include(cmake/diagnostics_tests.cmake)
 include(cmake/temporal_tests.cmake)
+include(cmake/performance.cmake)
 if(NOT WIN32)
     return()
 endif()
@@ -93,6 +94,8 @@ add_library(dxgi SHARED
     src/renderer/lut_resource.cpp
     src/renderer/context_state.cpp
     src/renderer/gpu_profiler.cpp
+    src/performance/perf_monitor.cpp
+    src/performance/video_memory.cpp
     src/common/logger.cpp
     src/config/config.cpp
 )
@@ -105,7 +108,7 @@ else()
     target_compile_options(dxgi PRIVATE -Wall -Wextra)
 endif()
 target_include_directories(dxgi PRIVATE src)
-target_link_libraries(dxgi PRIVATE neuralfx_config neuralfx_screenshots neuralfx_trace_d3d11
+target_link_libraries(dxgi PRIVATE neuralfx_performance neuralfx_config neuralfx_screenshots neuralfx_trace_d3d11
     d3d11 ${D3DCOMPILER_LIBRARY} dxguid user32 kernel32)
 set_target_properties(dxgi PROPERTIES OUTPUT_NAME dxgi PREFIX "")
 

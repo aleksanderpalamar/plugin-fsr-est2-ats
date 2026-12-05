@@ -1,0 +1,6 @@
+add_library(neuralfx_performance STATIC src/performance/frame_time_stats.cpp src/performance/cost_stats.cpp)
+target_compile_features(neuralfx_performance PUBLIC cxx_std_20)
+target_include_directories(neuralfx_performance PUBLIC src)
+add_executable(neuralfx_frame_time_stats_tests tests/frame_time_stats_tests.cpp)
+target_link_libraries(neuralfx_frame_time_stats_tests PRIVATE neuralfx_performance)
+add_test(NAME neuralfx_frame_time_stats_tests COMMAND neuralfx_frame_time_stats_tests)

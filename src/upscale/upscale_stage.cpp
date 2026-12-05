@@ -64,6 +64,15 @@ void UpscaleStage::note(const std::string& message) noexcept {
     }
 }
 
+void UpscaleStage::log_summary() noexcept {
+    try {
+        log(counters_line(counters_));
+        log("Upscale " + performance::cost_line("cpu_cost", cost_));
+        cost_.clear();
+    } catch (...) {
+    }
+}
+
 void UpscaleStage::begin_frame() noexcept {
     replaced_ = false;
     if (capture_request_.poll(Clock::now()) == diagnostics::TriggerResult::Requested) capture_.request();
@@ -119,7 +128,9 @@ bool UpscaleStage::ensure_session(temporal::RenderSize render, temporal::RenderS
     auto status = session_.open({render, output, true, true});
     ready_ = status == UpscaleStatus::Ready;
     note(std::string("session ") + (ready_ ? "active" : "inactive") + " status=" + status_name(status) +
-        " reason=" + reason_name(session_.report().reason) + " provider=" + session_.report().active_version);
+        " reason=" + reason_name(session_.report().reason) + " provider=" + session_.report().active_version +
+        " render=" + std::to_string(render.width) + "x" + std::to_string(render.height) +
+        " output=" + std::to_string(output.width) + "x" + std::to_string(output.height));
     return ready_;
 }
 
@@ -154,12 +165,14 @@ temporal::DrawDecision UpscaleStage::on_output(ID3D11DeviceContext* context, con
     auto found = bindings(context);
     if (!event.render || !found || !same(size_of(found->color.Get()), *event.render)) return temporal::DrawDecision::Proceed;
     auto output = size_of(found->backbuffer.Get());
+    sizes_ = FrameSizes{*event.render, output};
     ++counters_.outputs;
-    if (summary_due(counters_.outputs)) log(counters_line(counters_));
+    if (summary_due(counters_.outputs)) log_summary();
     if (!ensure_session(*event.render, output) || !replaced_ || !event.depth || !event.resolve)
         return temporal::DrawDecision::Proceed;
     auto jitter = tracker_.predict(event.frame);
     if (!jitter) return temporal::DrawDecision::Proceed;
+    auto started = Clock::now();
     auto resources = inputs_.prepare(context,
         {found->color.Get(), event.depth.Get(), event.resolve.Get(), *event.render, output, capture_.wants_previous()});
     if (!resources) return temporal::DrawDecision::Proceed;
@@ -176,6 +189,7 @@ temporal::DrawDecision UpscaleStage::on_output(ID3D11DeviceContext* context, con
         capture_.write(context, {*resources, contract, event.depth.Get(), event.resolve.Get()});
     ContextState saved(context);
     blit_.render(context, inputs_.output_view(), found->target.Get(), output);
+    cost_.add(std::chrono::duration<double, std::milli>(Clock::now() - started).count());
     return temporal::DrawDecision::Skip;
 }
 }

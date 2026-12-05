@@ -10,6 +10,7 @@
 #include "upscale/motion_trigger.hpp"
 #include "upscale/resolve_replacement.hpp"
 #include "upscale/upscale_counters.hpp"
+#include "performance/cost_stats.hpp"
 #include "upscale/upscale_session.hpp"
 #include "temporal/camera_continuity.hpp"
 
@@ -18,6 +19,11 @@
 #include <string>
 
 namespace neuralfx::upscale {
+struct FrameSizes {
+    temporal::RenderSize render;
+    temporal::RenderSize output;
+};
+
 class UpscaleStage final : public temporal::PassListener {
 public:
     UpscaleStage(UpscalingBackend& backend, UpscaleMode mode) noexcept : session_(backend, mode) {}
@@ -27,6 +33,8 @@ public:
     void observe(const temporal::SceneSample& sample) noexcept;
     const SessionReport& report() const noexcept { return session_.report(); }
     const UpscaleCounters& counters() const noexcept { return counters_; }
+    const performance::CostStats& cost() const noexcept { return cost_; }
+    std::optional<FrameSizes> last_sizes() const noexcept { return sizes_; }
 
 private:
     temporal::DrawDecision on_resolve(ID3D11DeviceContext* context, const temporal::PassEvent& event) noexcept;
@@ -35,6 +43,7 @@ private:
     bool ensure_session(temporal::RenderSize render, temporal::RenderSize output) noexcept;
     FrameContract contract_for(const temporal::PassEvent& event, temporal::RenderSize output, temporal::Jitter jitter) noexcept;
     void note(const std::string& message) noexcept;
+    void log_summary() noexcept;
     void report_failure(UpscaleStatus status, const FrameContract& contract) noexcept;
 
     UpscaleSession session_;
@@ -55,5 +64,7 @@ private:
     bool ready_ = false;
     std::uint64_t notes_ = 0;
     UpscaleCounters counters_;
+    performance::CostStats cost_;
+    std::optional<FrameSizes> sizes_;
 };
 }

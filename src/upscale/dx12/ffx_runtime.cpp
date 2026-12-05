@@ -80,9 +80,13 @@ UpscaleStatus FfxRuntime::create(ID3D12Device* device, const ProviderVersion& pr
     override_version.header.type = FFX_API_DESC_TYPE_OVERRIDE_VERSION;
     override_version.versionId = provider.id;
     backend.header.pNext = &override_version.header;
+    ffxCreateContextDescUpscaleVersion api_version{};
+    api_version.header.type = FFX_API_CREATE_CONTEXT_DESC_TYPE_UPSCALE_VERSION;
+    api_version.header.pNext = &backend.header;
+    api_version.version = FFX_UPSCALER_VERSION;
     ffxCreateContextDescUpscale description{};
     description.header.type = FFX_API_CREATE_CONTEXT_DESC_TYPE_UPSCALE;
-    description.header.pNext = &backend.header;
+    description.header.pNext = &api_version.header;
     description.flags = create_flags(parameters);
     description.maxRenderSize = {parameters.max_render.width, parameters.max_render.height};
     description.maxUpscaleSize = {parameters.max_output.width, parameters.max_output.height};

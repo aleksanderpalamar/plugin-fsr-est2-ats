@@ -28,6 +28,7 @@ void STDMETHODCALLTYPE on_set_resources(ID3D11DeviceContext* context, UINT start
         state.set_resources(start, ids);
     });
     original_set_resources(context, start, count, views);
+    refresh_guarded_slots();
 }
 
 void STDMETHODCALLTYPE on_set_pixel_shader(ID3D11DeviceContext* context, ID3D11PixelShader* shader,
@@ -36,6 +37,7 @@ void STDMETHODCALLTYPE on_set_pixel_shader(ID3D11DeviceContext* context, ID3D11P
         state.set_pixel_shader(reinterpret_cast<std::uintptr_t>(shader));
     });
     original_set_pixel_shader(context, shader, instances, count);
+    refresh_guarded_slots();
 }
 }
 

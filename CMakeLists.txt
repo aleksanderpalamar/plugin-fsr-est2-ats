@@ -123,6 +123,11 @@ target_compile_features(neuralfx_system_dxgi_provider_tests PRIVATE cxx_std_20)
 target_include_directories(neuralfx_system_dxgi_provider_tests PRIVATE src)
 add_test(NAME neuralfx_system_dxgi_provider_tests COMMAND neuralfx_system_dxgi_provider_tests)
 
+add_executable(neuralfx_vtable_guard_tests tests/vtable_guard_tests.cpp)
+target_compile_features(neuralfx_vtable_guard_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_vtable_guard_tests PRIVATE src)
+add_test(NAME neuralfx_vtable_guard_tests COMMAND neuralfx_vtable_guard_tests)
+
 add_executable(neuralfx_logger_tests tests/logger_tests.cpp src/common/logger.cpp)
 target_compile_features(neuralfx_logger_tests PRIVATE cxx_std_20)
 target_compile_definitions(neuralfx_logger_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)

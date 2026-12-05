@@ -35,6 +35,7 @@ struct DrawHook {
     static void STDMETHODCALLTYPE call(ID3D11DeviceContext* context, Arguments... arguments) noexcept {
         record_draw(context, element_count(arguments...));
         original(context, arguments...);
+        refresh_guarded_slots();
     }
 
     static bool install(ID3D11DeviceContext* context) noexcept {
@@ -78,6 +79,7 @@ void STDMETHODCALLTYPE on_set_viewports(ID3D11DeviceContext* context, UINT count
         if (count > 0 && viewports) trace.viewport({viewports[0].Width, viewports[0].Height});
     });
     original_set_viewports(context, count, viewports);
+    refresh_guarded_slots();
 }
 
 void STDMETHODCALLTYPE on_copy_region(ID3D11DeviceContext* context, ID3D11Resource* destination,
@@ -85,30 +87,35 @@ void STDMETHODCALLTYPE on_copy_region(ID3D11DeviceContext* context, ID3D11Resour
     const D3D11_BOX* box) noexcept {
     record_copy(destination, source);
     original_copy_region(context, destination, destination_index, x, y, z, source, source_index, box);
+    refresh_guarded_slots();
 }
 
 void STDMETHODCALLTYPE on_copy_whole(ID3D11DeviceContext* context, ID3D11Resource* destination,
     ID3D11Resource* source) noexcept {
     record_copy(destination, source);
     original_copy_whole(context, destination, source);
+    refresh_guarded_slots();
 }
 
 void STDMETHODCALLTYPE on_resolve(ID3D11DeviceContext* context, ID3D11Resource* destination,
     UINT destination_index, ID3D11Resource* source, UINT source_index, DXGI_FORMAT format) noexcept {
     record_copy(destination, source);
     original_resolve(context, destination, destination_index, source, source_index, format);
+    refresh_guarded_slots();
 }
 
 void STDMETHODCALLTYPE on_clear_color(ID3D11DeviceContext* context, ID3D11RenderTargetView* view,
     const FLOAT* color) noexcept {
     record([&](FrameTrace& trace) { trace.clear_color(resource_id(view)); });
     original_clear_color(context, view, color);
+    refresh_guarded_slots();
 }
 
 void STDMETHODCALLTYPE on_clear_depth(ID3D11DeviceContext* context, ID3D11DepthStencilView* view,
     UINT flags, FLOAT depth, UINT8 stencil) noexcept {
     record([&](FrameTrace& trace) { trace.clear_depth(resource_id(view)); });
     original_clear_depth(context, view, flags, depth, stencil);
+    refresh_guarded_slots();
 }
 
 bool install_draws(ID3D11DeviceContext* context) noexcept {

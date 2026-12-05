@@ -211,3 +211,10 @@ target_link_libraries(neuralfx_upscale_stage_auto_capture_tests PRIVATE neuralfx
     neuralfx_trace_d3d11 ${D3DCOMPILER_LIBRARY} user32)
 add_dependencies(neuralfx_upscale_stage_auto_capture_tests neuralfx_runtime_assets)
 add_test(NAME neuralfx_upscale_stage_auto_capture_tests COMMAND neuralfx_upscale_stage_auto_capture_tests)
+
+add_executable(neuralfx_context_state_tests tests/context_state_tests.cpp src/renderer/context_state.cpp)
+target_compile_features(neuralfx_context_state_tests PRIVATE cxx_std_20)
+target_compile_definitions(neuralfx_context_state_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_include_directories(neuralfx_context_state_tests PRIVATE src tests)
+target_link_libraries(neuralfx_context_state_tests PRIVATE d3d11)
+add_test(NAME neuralfx_context_state_tests COMMAND neuralfx_context_state_tests)

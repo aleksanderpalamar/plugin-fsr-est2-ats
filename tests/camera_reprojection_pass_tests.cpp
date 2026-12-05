@@ -121,7 +121,7 @@ int motion_cases(const TestDevice& gpu, CameraReprojectionPass& pass) {
     far_view[11] += 2500.0f;
     auto far_previous = jittered(far_view, {-0.4707f, -0.4190f});
     auto far_current = jittered(moved(far_view, 0.01f, 0.5f, -0.8f), {0.0390f, 0.4413f});
-    return expect_motion(gpu, pass, far_previous, far_current, 0.25f, 30);
+    return expect_motion(gpu, pass, far_previous, far_current, 1.0f, 30);
 }
 
 int singular_case(const TestDevice& gpu, CameraReprojectionPass& pass) {

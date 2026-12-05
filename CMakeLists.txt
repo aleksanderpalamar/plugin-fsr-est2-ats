@@ -9,6 +9,9 @@ enable_testing()
 add_executable(neuralfx_config_tests tests/config_tests.cpp)
 target_link_libraries(neuralfx_config_tests PRIVATE neuralfx_config)
 add_test(NAME neuralfx_config_tests COMMAND neuralfx_config_tests)
+add_executable(neuralfx_upscale_config_tests tests/upscale_config_tests.cpp)
+target_link_libraries(neuralfx_upscale_config_tests PRIVATE neuralfx_config)
+add_test(NAME neuralfx_upscale_config_tests COMMAND neuralfx_upscale_config_tests)
 add_executable(neuralfx_raytracing_config_tests tests/raytracing_config_tests.cpp)
 target_link_libraries(neuralfx_raytracing_config_tests PRIVATE neuralfx_config)
 add_test(NAME neuralfx_raytracing_config_tests COMMAND neuralfx_raytracing_config_tests)
@@ -42,6 +45,8 @@ add_test(NAME neuralfx_raytracing_scene_tests COMMAND neuralfx_raytracing_scene_
 add_executable(neuralfx_raytracing_gpu_data_tests tests/raytracing_gpu_data_tests.cpp)
 target_link_libraries(neuralfx_raytracing_gpu_data_tests PRIVATE neuralfx_raytracing)
 add_test(NAME neuralfx_raytracing_gpu_data_tests COMMAND neuralfx_raytracing_gpu_data_tests)
+include(cmake/diagnostics_tests.cmake)
+include(cmake/temporal_tests.cmake)
 if(NOT WIN32)
     return()
 endif()
@@ -100,7 +105,7 @@ else()
     target_compile_options(dxgi PRIVATE -Wall -Wextra)
 endif()
 target_include_directories(dxgi PRIVATE src)
-target_link_libraries(dxgi PRIVATE neuralfx_config neuralfx_screenshots
+target_link_libraries(dxgi PRIVATE neuralfx_config neuralfx_screenshots neuralfx_trace_d3d11
     d3d11 ${D3DCOMPILER_LIBRARY} dxguid user32 kernel32)
 set_target_properties(dxgi PROPERTIES OUTPUT_NAME dxgi PREFIX "")
 
@@ -117,6 +122,11 @@ add_executable(neuralfx_system_dxgi_provider_tests
 target_compile_features(neuralfx_system_dxgi_provider_tests PRIVATE cxx_std_20)
 target_include_directories(neuralfx_system_dxgi_provider_tests PRIVATE src)
 add_test(NAME neuralfx_system_dxgi_provider_tests COMMAND neuralfx_system_dxgi_provider_tests)
+
+add_executable(neuralfx_vtable_guard_tests tests/vtable_guard_tests.cpp)
+target_compile_features(neuralfx_vtable_guard_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_vtable_guard_tests PRIVATE src)
+add_test(NAME neuralfx_vtable_guard_tests COMMAND neuralfx_vtable_guard_tests)
 
 add_executable(neuralfx_logger_tests tests/logger_tests.cpp src/common/logger.cpp)
 target_compile_features(neuralfx_logger_tests PRIVATE cxx_std_20)
@@ -145,6 +155,8 @@ target_compile_features(neuralfx_depth_format_tests PRIVATE cxx_std_20)
 target_include_directories(neuralfx_depth_format_tests PRIVATE src)
 add_test(NAME neuralfx_depth_format_tests COMMAND neuralfx_depth_format_tests)
 
+include(cmake/diagnostics_d3d11.cmake)
+
 add_executable(neuralfx_depth_hook_tests
     tests/depth_hook_tests.cpp
     src/dxgi/context_hook.cpp
@@ -155,7 +167,7 @@ add_executable(neuralfx_depth_hook_tests
 target_compile_features(neuralfx_depth_hook_tests PRIVATE cxx_std_20)
 target_compile_definitions(neuralfx_depth_hook_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_include_directories(neuralfx_depth_hook_tests PRIVATE src)
-target_link_libraries(neuralfx_depth_hook_tests PRIVATE d3d11 user32)
+target_link_libraries(neuralfx_depth_hook_tests PRIVATE neuralfx_trace_d3d11 d3d11 user32)
 set_target_properties(neuralfx_depth_hook_tests PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tests)
 add_test(NAME neuralfx_depth_hook_tests COMMAND neuralfx_depth_hook_tests)
@@ -205,6 +217,8 @@ add_custom_target(neuralfx_runtime_assets ALL
 add_dependencies(neuralfx_shader_compile_tests neuralfx_runtime_assets)
 add_dependencies(neuralfx_screen_space_pass_tests neuralfx_runtime_assets)
 add_dependencies(neuralfx_raytracing_gpu_tests neuralfx_runtime_assets)
+include(cmake/temporal_d3d11.cmake)
+include(cmake/upscale_dx12.cmake)
 
 set(NEURALFX_PACKAGE_VERSION "$ENV{NEURALFX_PACKAGE_VERSION}")
 if(NEURALFX_PACKAGE_VERSION STREQUAL "")
@@ -232,3 +246,4 @@ add_custom_target(neuralfx_package
     DEPENDS neuralfx_runtime_assets
     VERBATIM
 )
+include(cmake/package_fsr.cmake)

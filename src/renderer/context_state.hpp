@@ -4,6 +4,13 @@
 #include <wrl/client.h>
 
 namespace neuralfx {
+struct ConstantBinding {
+    Microsoft::WRL::ComPtr<ID3D11Buffer> buffer;
+    UINT first = 0;
+    UINT count = 0;
+    bool ranged = false;
+};
+
 class ContextState {
 public:
     explicit ContextState(ID3D11DeviceContext* context) noexcept;
@@ -25,7 +32,7 @@ private:
     Microsoft::WRL::ComPtr<ID3D11DomainShader> domain_;
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> resources_[3];
     Microsoft::WRL::ComPtr<ID3D11SamplerState> sampler_;
-    Microsoft::WRL::ComPtr<ID3D11Buffer> constants_;
+    ConstantBinding constants_;
     Microsoft::WRL::ComPtr<ID3D11InputLayout> layout_;
     D3D11_PRIMITIVE_TOPOLOGY topology_ = D3D11_PRIMITIVE_TOPOLOGY_UNDEFINED;
     D3D11_VIEWPORT viewports_[D3D11_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE]{};

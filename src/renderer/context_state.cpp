@@ -1,6 +1,32 @@
 #include "renderer/context_state.hpp"
 
+#include <d3d11_1.h>
+
 namespace neuralfx {
+namespace {
+ConstantBinding read_pixel_constants(ID3D11DeviceContext* context) {
+    ConstantBinding binding;
+    Microsoft::WRL::ComPtr<ID3D11DeviceContext1> extended;
+    if (FAILED(context->QueryInterface(IID_PPV_ARGS(&extended)))) {
+        context->PSGetConstantBuffers(0, 1, binding.buffer.GetAddressOf());
+        return binding;
+    }
+    extended->PSGetConstantBuffers1(0, 1, binding.buffer.GetAddressOf(), &binding.first, &binding.count);
+    binding.ranged = true;
+    return binding;
+}
+
+void write_pixel_constants(ID3D11DeviceContext* context, const ConstantBinding& binding) {
+    ID3D11Buffer* buffer = binding.buffer.Get();
+    Microsoft::WRL::ComPtr<ID3D11DeviceContext1> extended;
+    if (binding.ranged && SUCCEEDED(context->QueryInterface(IID_PPV_ARGS(&extended)))) {
+        extended->PSSetConstantBuffers1(0, 1, &buffer, &binding.first, &binding.count);
+        return;
+    }
+    context->PSSetConstantBuffers(0, 1, &buffer);
+}
+}
+
 ContextState::ContextState(ID3D11DeviceContext* context) noexcept : context_(context) {
     if (!context_) return;
     ID3D11RenderTargetView* raw_targets[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT]{};
@@ -20,7 +46,7 @@ ContextState::ContextState(ID3D11DeviceContext* context) noexcept : context_(con
     context_->PSGetShaderResources(0, 3, raw_resources);
     for (UINT index = 0; index < 3; ++index) resources_[index].Attach(raw_resources[index]);
     context_->PSGetSamplers(0, 1, sampler_.GetAddressOf());
-    context_->PSGetConstantBuffers(0, 1, constants_.GetAddressOf());
+    constants_ = read_pixel_constants(context_.Get());
     context_->IAGetInputLayout(layout_.GetAddressOf());
     context_->IAGetPrimitiveTopology(&topology_);
 }
@@ -45,8 +71,7 @@ ContextState::~ContextState() {
     context_->PSSetShaderResources(0, 3, raw_resources);
     ID3D11SamplerState* sampler = sampler_.Get();
     context_->PSSetSamplers(0, 1, &sampler);
-    ID3D11Buffer* constants = constants_.Get();
-    context_->PSSetConstantBuffers(0, 1, &constants);
+    write_pixel_constants(context_.Get(), constants_);
     context_->IASetInputLayout(layout_.Get());
     context_->IASetPrimitiveTopology(topology_);
 }

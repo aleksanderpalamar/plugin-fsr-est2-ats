@@ -55,5 +55,21 @@ int main() {
     neuralfx::refresh_guarded_slots();
     if (call(&fake) != 102) return 21;
 
-    return fake.references >= 2 ? 0 : 30;
+    if (fake.references < 2) return 30;
+
+    Fake replacement_object;
+    void** replacement_table = new void*[value_index + 1]{};
+    for (std::size_t index = 0; index < value_index; ++index) replacement_table[index] = table_of(&replacement_object)[index];
+    replacement_table[value_index] = reinterpret_cast<void*>(&first_variant);
+    *reinterpret_cast<void***>(&replacement_object) = replacement_table;
+    if (!neuralfx::patch_vtable<Value>(&replacement_object, value_index, &hooked, original)) return 40;
+    if (call(&replacement_object) != 101) return 41;
+
+    Fake foreign_object;
+    void** foreign_table = new void*[value_index + 1]{};
+    for (std::size_t index = 0; index < value_index; ++index) foreign_table[index] = table_of(&foreign_object)[index];
+    foreign_table[value_index] = foreign;
+    *reinterpret_cast<void***>(&foreign_object) = foreign_table;
+    if (neuralfx::patch_vtable<Value>(&foreign_object, value_index, &hooked, original)) return 42;
+    return original == &first_variant ? 0 : 43;
 }

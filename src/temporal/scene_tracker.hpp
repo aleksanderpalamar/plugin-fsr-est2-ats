@@ -34,6 +34,7 @@ public:
     SceneSample finish_frame(ID3D11DeviceContext* context) noexcept;
     void attach(PassListener* listener) noexcept;
     void detach(PassListener* listener) noexcept;
+    void release_device_resources() noexcept;
 
 private:
     DrawDecision notify(ID3D11DeviceContext* context, DrawAction action);

@@ -70,9 +70,8 @@ CameraValues camera_for(std::uint32_t phase, float shift) {
 }
 
 void upload_camera(Device& gpu, const Targets& targets, std::uint32_t phase, float shift) {
-    auto values = camera_for(phase, shift);
-    D3D11_BOX box{camera_offset * 16, 0, 0, camera_offset * 16 + static_cast<UINT>(sizeof(values)), 1, 1};
-    gpu.context->UpdateSubresource(targets.camera.Get(), 0, &box, values.data(), 0, 0);
+    auto padded = padded_camera(camera_for(phase, shift));
+    gpu.context->UpdateSubresource(targets.camera.Get(), 0, nullptr, padded.data(), 0, 0);
 }
 
 void request(const wchar_t* name) {

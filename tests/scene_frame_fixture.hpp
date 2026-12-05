@@ -51,9 +51,14 @@ inline bool color_target(ID3D11Device* device, ComPtr<ID3D11RenderTargetView>& v
     return color && SUCCEEDED(device->CreateRenderTargetView(color.Get(), nullptr, &view));
 }
 
-inline bool create_camera(ID3D11Device* device, const CameraValues& values, ComPtr<ID3D11Buffer>& camera) {
+inline std::array<float, 128> padded_camera(const CameraValues& values) {
     std::array<float, 128> padded{};
     std::copy(values.begin(), values.end(), padded.begin() + camera_offset * 4);
+    return padded;
+}
+
+inline bool create_camera(ID3D11Device* device, const CameraValues& values, ComPtr<ID3D11Buffer>& camera) {
+    auto padded = padded_camera(values);
     D3D11_BUFFER_DESC description{sizeof(padded), D3D11_USAGE_DEFAULT, D3D11_BIND_CONSTANT_BUFFER, 0, 0, 0};
     D3D11_SUBRESOURCE_DATA data{padded.data(), 0, 0};
     return SUCCEEDED(device->CreateBuffer(&description, &data, &camera));

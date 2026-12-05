@@ -10,6 +10,7 @@ namespace neuralfx::upscale {
 struct Readback {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
+    DXGI_FORMAT format = DXGI_FORMAT_UNKNOWN;
     std::vector<std::uint8_t> bytes;
 };
 

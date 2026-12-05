@@ -1,6 +1,7 @@
 #include "upscale/frame_capture.hpp"
 #include "common/logger.hpp"
 #include "upscale/bmp_writer.hpp"
+#include "upscale/texel_size.hpp"
 #include "upscale/texture_readback.hpp"
 
 #include <cstring>
@@ -50,7 +51,7 @@ void FrameCapture::save_extras(ID3D11DeviceContext* context, const CaptureSource
         }
     if (!sources.scene_depth) return;
     auto texels = read_texture(context, sources.scene_depth);
-    if (!texels) return;
+    if (!texels || !carries_stencil_in_second_word(texels->format)) return;
     auto values = stencil_values(texels->bytes);
     write_bmp(directory_ / (stem + "-stencil.bmp"), stencil_image(values, texels->width, texels->height));
     log("Upscale capture " + stem + " stencil " + stencil_histogram(values));

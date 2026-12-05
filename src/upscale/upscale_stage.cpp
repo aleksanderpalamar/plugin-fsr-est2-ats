@@ -1,4 +1,5 @@
 #include "upscale/upscale_stage.hpp"
+#include "upscale/history_reset.hpp"
 #include "common/logger.hpp"
 #include "renderer/context_state.hpp"
 #include "temporal/resolve_review.hpp"
@@ -73,11 +74,10 @@ void UpscaleStage::observe(const temporal::SceneSample& sample) noexcept {
     try {
         auto report = temporal::review_resolves(sample.resolves, *sample.frame.render);
         for (const auto& item : report.samples) {
-            tracker_.observe({item.frame, item.values.jitter});
+            auto sync = tracker_.observe({item.frame, item.values.jitter});
             if (capture_trigger_.observe(item.values.move_m)) capture_.request();
             if (item.values.vertical_fov > 0.0f) vertical_fov_ = item.values.vertical_fov;
-            temporal::JumpLimits limits;
-            if (item.values.move_m > limits.distance_m || item.values.turn_deg > limits.angle_deg) pending_reset_ = true;
+            if (invalidates_history({sync, item.values.move_m, item.values.turn_deg})) pending_reset_ = true;
         }
     } catch (...) {
     }

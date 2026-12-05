@@ -1,5 +1,5 @@
 add_library(neuralfx_upscale_host STATIC src/upscale/resolve_replacement.cpp src/upscale/upscale_stage.cpp
-    src/upscale/upscale_runtime.cpp src/dxgi/swapchain_access.cpp
+    src/upscale/upscale_runtime.cpp src/upscale/history_reset.cpp src/dxgi/swapchain_access.cpp
     src/renderer/upscale_inputs.cpp src/renderer/blit_pass.cpp src/renderer/depth_to_float_pass.cpp
     src/renderer/resolve_frame_pass.cpp src/renderer/camera_frame_slot.cpp src/renderer/camera_motion_pass.cpp
     src/renderer/motion_targets.cpp src/renderer/compute_state.cpp src/upscale/frame_capture.cpp src/upscale/texture_readback.cpp
@@ -211,3 +211,8 @@ target_link_libraries(neuralfx_upscale_stage_auto_capture_tests PRIVATE neuralfx
     neuralfx_trace_d3d11 ${D3DCOMPILER_LIBRARY} user32)
 add_dependencies(neuralfx_upscale_stage_auto_capture_tests neuralfx_runtime_assets)
 add_test(NAME neuralfx_upscale_stage_auto_capture_tests COMMAND neuralfx_upscale_stage_auto_capture_tests)
+
+add_executable(neuralfx_history_reset_tests tests/history_reset_tests.cpp src/upscale/history_reset.cpp)
+target_compile_features(neuralfx_history_reset_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_history_reset_tests PRIVATE src)
+add_test(NAME neuralfx_history_reset_tests COMMAND neuralfx_history_reset_tests)

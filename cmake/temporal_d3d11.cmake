@@ -1,10 +1,8 @@
 add_library(neuralfx_upscale_host STATIC src/upscale/resolve_replacement.cpp src/upscale/upscale_stage.cpp
-    src/upscale/upscale_runtime.cpp src/upscale/history_reset.cpp src/dxgi/swapchain_access.cpp
-
-    src/upscale/upscale_runtime.cpp src/upscale/device_ownership.cpp src/dxgi/swapchain_access.cpp
+    src/upscale/upscale_runtime.cpp src/upscale/device_ownership.cpp src/upscale/history_reset.cpp src/dxgi/swapchain_access.cpp
     src/renderer/upscale_inputs.cpp src/renderer/blit_pass.cpp src/renderer/depth_to_float_pass.cpp
     src/renderer/resolve_frame_pass.cpp src/renderer/camera_frame_slot.cpp src/renderer/camera_motion_pass.cpp
-    src/renderer/motion_targets.cpp src/renderer/compute_state.cpp src/upscale/frame_capture.cpp src/upscale/texture_readback.cpp
+    src/renderer/motion_targets.cpp src/renderer/compute_state.cpp src/upscale/frame_capture.cpp src/upscale/texture_readback.cpp src/upscale/texel_size.cpp
     src/renderer/reactive_mask_pass.cpp)
 target_compile_features(neuralfx_upscale_host PUBLIC cxx_std_20)
 target_compile_definitions(neuralfx_upscale_host PUBLIC UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -244,3 +242,8 @@ add_executable(neuralfx_device_ownership_tests tests/device_ownership_tests.cpp 
 target_compile_features(neuralfx_device_ownership_tests PRIVATE cxx_std_20)
 target_include_directories(neuralfx_device_ownership_tests PRIVATE src)
 add_test(NAME neuralfx_device_ownership_tests COMMAND neuralfx_device_ownership_tests)
+
+add_executable(neuralfx_texel_size_tests tests/texel_size_tests.cpp src/upscale/texel_size.cpp)
+target_compile_features(neuralfx_texel_size_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_texel_size_tests PRIVATE src)
+add_test(NAME neuralfx_texel_size_tests COMMAND neuralfx_texel_size_tests)

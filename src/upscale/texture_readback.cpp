@@ -1,4 +1,5 @@
 #include "upscale/texture_readback.hpp"
+#include "upscale/texel_size.hpp"
 
 #include <wrl/client.h>
 
@@ -7,17 +8,13 @@
 namespace neuralfx::upscale {
 namespace {
 using Microsoft::WRL::ComPtr;
-
-std::size_t texel_bytes(DXGI_FORMAT format) {
-    if (format == DXGI_FORMAT_R8_UNORM) return 1;
-    if (format == DXGI_FORMAT_R32G8X24_TYPELESS || format == DXGI_FORMAT_D32_FLOAT_S8X24_UINT) return 8;
-    return 4;
-}
 }
 
 std::optional<Readback> read_texture(ID3D11DeviceContext* context, ID3D11Texture2D* texture) {
     D3D11_TEXTURE2D_DESC description{};
     texture->GetDesc(&description);
+    auto texel = texel_bytes(description.Format);
+    if (!texel) return std::nullopt;
     description.BindFlags = 0;
     description.MiscFlags = 0;
     description.Usage = D3D11_USAGE_STAGING;
@@ -29,8 +26,8 @@ std::optional<Readback> read_texture(ID3D11DeviceContext* context, ID3D11Texture
     context->CopyResource(staging.Get(), texture);
     D3D11_MAPPED_SUBRESOURCE mapped{};
     if (FAILED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &mapped))) return std::nullopt;
-    Readback result{description.Width, description.Height, {}};
-    std::size_t row = static_cast<std::size_t>(description.Width) * texel_bytes(description.Format);
+    Readback result{description.Width, description.Height, description.Format, {}};
+    std::size_t row = static_cast<std::size_t>(description.Width) * *texel;
     result.bytes.resize(row * description.Height);
     for (UINT y = 0; y < description.Height; ++y)
         std::memcpy(result.bytes.data() + y * row, static_cast<const std::uint8_t*>(mapped.pData) + y * mapped.RowPitch, row);

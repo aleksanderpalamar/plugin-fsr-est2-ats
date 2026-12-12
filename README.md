@@ -56,6 +56,7 @@ The distributed `NeuralFX/neuralfx.ini` uses:
 ```ini
 enabled=true
 mode=raytracing
+neural_strength=0.50
 photoreal_sharpness=0.30
 lut_strength=0.5
 lut_path=luts/neuralfx-ets2.cube
@@ -67,23 +68,19 @@ The package includes `NeuralFX/luts/neuralfx-ets2.cube`, `NeuralFX/luts/neuralfx
 
 In `photoreal` and `raytracing` modes, the backbuffer is copied before `Present`. Ray tracing adds a screen-space pass before color processing. The color pass writes sRGB to an `R16G16B16A16_FLOAT` intermediate target; the finishing pass applies RCAS, grain, and dither to the backbuffer. The `exposure_ev`, `contrast`, `saturation`, `clarity`, `highlight_boost`, `highlight_warmth`, `shadow_coolness`, `neural_strength`, `black_level`, `lut_strength`, `grain_strength`, `tone_strength`, `highlight_start`, `highlight_end`, and `photoreal_sharpness` parameters, and every `rt_*` key, can be changed in the INI while the game is running; the plugin reloads them within one second. The initial `photoreal_sharpness` value is 0.30. `lut_path` points to a 3D `.cube` LUT with a 0-to-1 domain and a size from 2 to 64, relative to the `NeuralFX` folder. The LUT is optional and is applied only when `lut_strength` is greater than zero.
 
-## Experimental neural detail recovery
+## Unified neural rendering preview
 
-In `photoreal` or `raytracing` mode, set `neural_strength=0.25` in `NeuralFX/neuralfx.ini` to try the embedded model. Zero disables it by default. Compare the same scene at zero and 0.25 with clarity, RCAS and grain held constant. Check signs, thin wires, vegetation, night scenes and HUD text in motion for halos and shimmer. Reduce strength if necessary.
+This experimental package is based on v4.2.0. Install the DLL, shaders and INI together. The supplied INI enables the complete path at `neural_strength=0.50`. To keep an older INI, set that single key in `raytracing` mode. The former appearance setting is ignored. Compare 0 and 0.50 without restarting. Zero bypasses the neural adjustments and clears history while conventional ray tracing and grading remain active. The log reports `Neural appearance ready` after successful allocation. If allocation fails, only local recovery remains available in the color pass.
 
-The pixel shader evaluates a small MLP with eight ReLU units on linear luminance features from the center and its four neighbors. It predicts a signed detail correction bounded by local contrast and 0.04 before strength scaling. An externally supplied residual texture takes precedence. The embedded path also works with clarity disabled and uses no additional render target, model runtime or CPU readback.
+The material network estimates asphalt, foliage, paint and metal scores from local linear color and contrast. Low scores represent unknown material. In raytracing mode, material scores modulate screen-space reflection and bounce strengths. Geometry and reflections still come from visible color and depth. Without depth, the color path runs without geometry cues.
 
-Run `python tools/train_neural.py` with NumPy (tested with 2.3.5) to retrain and regenerate `shaders/neural_model.hlsl`. The script uses 50,000 synthetic blurred edges and lines for training and 10,000 independently generated examples for evaluation. The reported error measures prediction of the clipped correction on those examples. It does not measure game fidelity. The model has no temporal state, material recognition or game-specific training. It can also affect the HUD.
+The decoder predicts diffuse gain, specular light and texture. A conditional diffusion sampler uses three denoising evaluations on scalar microdetail, starting from deterministic spatial noise. Local detail recovery and appearance contribute to the same signed RGB correction before temporal blending. The final pass applies the combined correction once. An external residual supplied through the renderer API still takes priority.
 
-## Experimental temporal appearance
-
-Use `appearance_strength=0.35` in `raytracing` or `photoreal` mode. The default is zero. Set `neural_strength=0` to isolate appearance from local sharpening. Keep other settings fixed and compare against `appearance_strength=0`. Check the log for `Neural appearance ready`. An external residual takes priority. Failure to create the optional pass leaves the original color pipeline running.
-
-The pixel shader estimates asphalt, vegetation, paint and metal scores from linear RGB and neighborhood contrast. Low scores represent background or unknown material. A conditional decoder predicts diffuse gain, specular light and signed microdetail using these scores, brightness, local contrast, vertical normal and a deterministic screen-space noise input. Without depth the vertical component is zero. The third network controls history blending after a 3×3 luminance search. It rejects large changes and drops history on depth availability transitions, configuration reloads, F10 disable, debug views and renderer reset. Two RGBA16F targets cost about 31.6 MiB at 1080p.
-
-The shipped weights approximate synthetic shading rules. They have no photographic training. Similar colors may be misclassified. The model cannot identify whole objects or recover hidden lighting. Screen-space texture may drift, fast motion can exceed the one-pixel search radius, and the HUD can be affected. Test traffic, night driving, wet roads and cuts between cameras. No game frame-rate or fidelity guarantees are available.
+Motion estimation compares five luminance samples at offsets of four, two and one pixel. A learned gate controls history reuse and rejects large changes. Two RGBA16F targets occupy about 31.6 MiB at 1080p. Fast traffic, camera cuts, repeated patterns and the HUD may show incorrect matches. The estimator has no native per-object motion vectors from the engine. No game-specific or photographic weights are bundled. Synthetic validation cannot establish realism or frame time in either game.
 
 ### Training
+
+Run `python tools/train_neural.py` for local recovery and `python tools/detail_diffusion.py` for microdetail diffusion. The latter trains on 48,000 synthetic scalar samples with three signal levels and evaluates 4096 held-out examples. The sampler estimates clean detail under Gaussian noise conditioned on local contrast and material roughness.
 
 Run `python tools/train_appearance.py` with NumPy 2.3.5 to regenerate the embedded weights from 48,000 synthetic examples. Validation uses a separate seed and 10,000 samples. Check the exported shader with the Windows shader and screen-space tests. Rebuild the package after exporting.
 
@@ -186,6 +183,6 @@ Start with `mode=hook`, then try `copy`, `fullscreen`, and `rcas`. In each mode,
 
 BLOCKED: identifying scene color before the HUD and enabling EASU. Reason: the plugin currently uses the composed backbuffer for color. It captures a depth target for screen-space ray tracing but does not identify the game's internal scene color target. Required next investigation: classify RTVs and SRVs by usage sequence and format, and establish which resource contains the lower-resolution scene.
 
-The embedded spatial model runs independently of temporal FSR. The optional appearance pass uses local history matching independently of the FSR path.
+The unified neural rendering pass estimates motion independently of temporal FSR.
 
 References: [AMD FSR1](https://gpuopen.com/fidelityfx-superresolution/), [FSR1 source code](https://github.com/GPUOpen-Effects/FidelityFX-FSR), [FSR2 requirements](https://github.com/GPUOpen-Effects/FidelityFX-FSR2), [DXGI swapchain creation](https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgifactory-createswapchain).

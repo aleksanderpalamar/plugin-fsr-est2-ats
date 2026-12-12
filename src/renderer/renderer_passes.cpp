@@ -37,7 +37,7 @@ void Renderer::render_photoreal(ID3D11ShaderResourceView* input, ColorEncoding e
         !resources_.needs_srgb_conversion(), neural_residual_ != nullptr,
         lut_.size(), frame_index_);
     auto* residual = neural_residual_.Get();
-    if (!residual && config_.photoreal.appearance_strength > 0.0f) {
+    if (!residual && parameters.neural_strength > 0.0f) {
         auto width = resources_.width();
         auto height = resources_.height();
         auto scene = make_screen_space_constants(config_.raytracing, width, height, encoding);
@@ -45,7 +45,7 @@ void Renderer::render_photoreal(ID3D11ShaderResourceView* input, ColorEncoding e
             FullscreenDraw frame{vertex_.Get(), nullptr, {input, depth, nullptr}, nullptr,
                 nullptr, nullptr, width, height};
             residual = appearance_.render(device_.Get(), context_.Get(), frame, *scene);
-            if (residual) parameters.appearance_strength = config_.photoreal.appearance_strength;
+            if (residual) parameters.neural_source = NeuralSource::Unified;
         }
     } else {
         appearance_.invalidate();

@@ -35,3 +35,14 @@ class AppearanceTests(unittest.TestCase):
         frame["material"][1, 1] = 0
         with self.assertRaises(ValueError):
             frame_samples(frame)
+
+    def test_conditional_denoising(self):
+        import numpy as np
+        from detail_diffusion import denoise
+        from train_appearance import fit
+        from detail_diffusion import training_pairs
+        inputs, target = training_pairs(461, 4096)
+        model = fit(*training_pairs(41, 48000), 16, 193)
+        prediction = denoise(model, *inputs.T)
+        self.assertLess(abs(prediction - target[:, 0]).mean(), 0.55 * abs(inputs[:, 0] - target[:, 0]).mean())
+        self.assertGreater(np.std(prediction), 0.06)

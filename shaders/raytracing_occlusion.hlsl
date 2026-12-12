@@ -50,9 +50,9 @@ Occlusion SampleOcclusion(int2 pixel, float3 position, float3 normal) {
     return result;
 }
 
-float3 ApplyOcclusion(float3 color, int2 pixel, float3 position, float3 normal) {
+float3 ApplyOcclusion(float3 color, int2 pixel, float3 position, float3 normal, float gain) {
     if (occlusion_strength <= 0.0 && bounce_strength <= 0.0) return color;
     Occlusion occlusion = SampleOcclusion(pixel, position, normal);
     float visibility = 1.0 - occlusion_strength * occlusion.amount;
-    return color * visibility + color * occlusion.bounce * bounce_strength;
+    return color * visibility + color * occlusion.bounce * bounce_strength * gain;
 }

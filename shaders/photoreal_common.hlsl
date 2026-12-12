@@ -24,11 +24,10 @@ cbuffer PhotorealParameters : register(b0) {
     float lut_size;
     uint decode_input;
     uint srgb_target;
-    uint has_neural;
+    uint neural_source;
     uint has_lut;
     float frame_index;
-    float appearance_strength;
-    float2 padding;
+    float3 padding;
 };
 
 struct PixelInput {
@@ -36,6 +35,8 @@ struct PixelInput {
     float2 uv : TEXCOORD0;
 };
 
+static const uint neural_none = 0;
+static const uint neural_unified = 2;
 static const float3 luma_weights = float3(0.2126, 0.7152, 0.0722);
 
 float Luminance(float3 color) {

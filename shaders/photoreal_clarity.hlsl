@@ -9,7 +9,7 @@ float3 LoadClarityNeighbor(int2 position, int2 limit, float2 uv) {
 }
 
 float3 ApplyLocalDetail(float3 center, float2 uv, int2 position, int2 limit, float2 texel) {
-    bool infer = has_neural == 0 && neural_strength > 0.0;
+    bool infer = neural_source == neural_none && neural_strength > 0.0;
     if (clarity <= 0.0 && !infer) return center;
     float3 north = LoadClarityNeighbor(position + int2(0, -1), limit, uv - float2(0.0, texel.y));
     float3 south = LoadClarityNeighbor(position + int2(0, 1), limit, uv + float2(0.0, texel.y));

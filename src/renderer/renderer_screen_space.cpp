@@ -22,6 +22,7 @@ bool Renderer::render_screen_space(ID3D11ShaderResourceView* depth) {
     auto constants = make_screen_space_constants(config_.raytracing,
         resources_.width(), resources_.height(), input_encoding());
     if (!constants) return false;
+    constants->neural_strength = config_.photoreal.neural_strength;
     screen_space_.render(context_.Get(), {resources_.input(), depth, resources_.traced_output(),
         resources_.width(), resources_.height()}, *constants);
     return true;

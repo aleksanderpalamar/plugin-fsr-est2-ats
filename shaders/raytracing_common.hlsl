@@ -21,7 +21,7 @@ cbuffer ScreenSpaceParameters : register(b0) {
     uint decode_input;
     uint appearance_depth;
     uint appearance_history;
-    uint padding;
+    float neural_strength;
 };
 
 struct PixelInput {

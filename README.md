@@ -1,6 +1,6 @@
 # NeuralFX-ETS2
 
-Version 4.1.1 is a DXGI proxy for D3D11 post-processing in Euro Truck Simulator 2 and American Truck Simulator. It applies screen-space reflections and approximate indirect lighting to the game's SDR image using a captured depth buffer, followed by photorealistic grading, the included LUTs, and RCAS sharpening. The 4.1 minor series adds Steam screenshot integration. Version 4.1.0 failed in-game on both Windows and Proton because it skipped games with an existing screenshot handler. Version 4.1.1 intercepts the game's screenshot callback and captures the final processed frame. The user confirmed that F12 screenshots and ETS2 photo-mode captures retain the plugin effects in 4.1.1. ATS and the remaining platform checks still need verification.
+Version 4.2.0 is a DXGI proxy for D3D11 post-processing in Euro Truck Simulator 2 and American Truck Simulator. It applies screen-space reflections and approximate indirect lighting to the game's SDR image using a captured depth buffer, followed by photorealistic grading, the included LUTs, and RCAS sharpening. The 4.1 minor series adds Steam screenshot integration. Version 4.1.0 failed in-game on both Windows and Proton because it skipped games with an existing screenshot handler. Version 4.1.1 intercepts the game's screenshot callback and captures the final processed frame. The user confirmed that F12 screenshots and ETS2 photo-mode captures retain the plugin effects in 4.1.1. ATS and the remaining platform checks still need verification.
 
 ## Building on Windows
 
@@ -13,7 +13,7 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --build build --config Release --target neuralfx_package
 ```
 
-The expected output is `build/Release/dxgi.dll` alongside the `build/Release/NeuralFX` folder. By default, the installation package is written to `dist/FSR-ets2-ats-4.1.1.zip`, using `project(... VERSION ...)` in CMake. Shaders are compiled at runtime during initialization to make testing easier. The DLL uses x64 MASM to preserve the arguments of exports forwarded to Windows DXGI.
+The expected output is `build/Release/dxgi.dll` alongside the `build/Release/NeuralFX` folder. By default, the installation package is written to `dist/FSR-ets2-ats-4.2.0.zip`, using `project(... VERSION ...)` in CMake. Shaders are compiled at runtime during initialization to make testing easier. The DLL uses x64 MASM to preserve the arguments of exports forwarded to Windows DXGI.
 
 Before installing, validate the exports on the same Windows system with `powershell -ExecutionPolicy Bypass -File tools/check-exports.ps1 build/Release/dxgi.dll`. If the script fails, the DLL is not ready for that system.
 
@@ -56,6 +56,7 @@ The distributed `NeuralFX/neuralfx.ini` uses:
 ```ini
 enabled=true
 mode=raytracing
+neural_strength=0.50
 photoreal_sharpness=0.30
 lut_strength=0.5
 lut_path=luts/neuralfx-ets2.cube
@@ -65,7 +66,53 @@ The package includes `NeuralFX/luts/neuralfx-ets2.cube`, `NeuralFX/luts/neuralfx
 
 `mode=hook` tests forwarding only; `copy` performs a GPU copy round trip; `fullscreen` runs the copy pass; `rcas` applies sharpening; and `photoreal` runs grading, RCAS, and finishing. `mode=raytracing` adds screen-space reflections and approximate indirect lighting from the game's color and depth buffers before the photoreal, LUT, and RCAS passes. It can only use geometry visible in the depth buffer; if the buffer is unavailable, it falls back to the photoreal pipeline. `sharpness` accepts values from 0 to 1 in `rcas` mode; `photoreal_sharpness` controls RCAS in `photoreal` and `raytracing` modes. Changing `mode` requires restarting the game.
 
-In `photoreal` and `raytracing` modes, the backbuffer is copied before `Present`. Ray tracing adds a screen-space pass before color processing. The color pass writes sRGB to an `R16G16B16A16_FLOAT` intermediate target; the finishing pass applies RCAS, grain, and dither to the backbuffer. The `exposure_ev`, `contrast`, `saturation`, `clarity`, `highlight_boost`, `highlight_warmth`, `shadow_coolness`, `neural_strength`, `black_level`, `lut_strength`, `grain_strength`, `tone_strength`, `highlight_start`, `highlight_end`, and `photoreal_sharpness` parameters, and every `rt_*` key, can be changed in the INI while the game is running; the plugin reloads them within one second. The initial `photoreal_sharpness` value is 0.30. `lut_path` points to a 3D `.cube` LUT with a 0-to-1 domain and a size from 2 to 64, relative to the `NeuralFX` folder. The LUT is optional and is applied only when `lut_strength` is greater than zero. The neural residual is optional and is applied only when a producer supplies an SRV to the renderer and `neural_strength` is greater than zero; this version does not include such a producer.
+In `photoreal` and `raytracing` modes, the backbuffer is copied before `Present`. Ray tracing adds a screen-space pass before color processing. The color pass writes sRGB to an `R16G16B16A16_FLOAT` intermediate target; the finishing pass applies RCAS, grain, and dither to the backbuffer. The `exposure_ev`, `contrast`, `saturation`, `clarity`, `highlight_boost`, `highlight_warmth`, `shadow_coolness`, `neural_strength`, `black_level`, `lut_strength`, `grain_strength`, `tone_strength`, `highlight_start`, `highlight_end`, and `photoreal_sharpness` parameters, and every `rt_*` key, can be changed in the INI while the game is running; the plugin reloads them within one second. The initial `photoreal_sharpness` value is 0.30. `lut_path` points to a 3D `.cube` LUT with a 0-to-1 domain and a size from 2 to 64, relative to the `NeuralFX` folder. The LUT is optional and is applied only when `lut_strength` is greater than zero.
+
+## RDNA2 neural rendering
+
+The external path targets the [HexNeural RDNA2 runtime](https://github.com/philippraschke75-spec/HexNeural/tree/40169efc8d26647357cb5f6b54b65ba4b02636c1/src/opennr) on Windows x64. NeuralFX implements a client for the v1 `LmxxfNrGetApi` interface. The NVIDIA SDK, network weights, compiled kernels and third-party executables are absent from this repository and the package. Visual equivalence, AMD performance and Proton compatibility remain unverified.
+
+In `photoreal` and `raytracing`, the presence of a `NeuralFX/RDNA2` directory selects this path at initialization. Only install trusted code there. The layout is specific to the external runtime.
+
+- `Rdna2NrRuntime.dll`, `nr_runtime.dll`, `Rdna2NrRuntime.ini` and the matching kernel directory referenced by `data_dir` (such as `nr_data_h15`). The runtime requires the AMD HIP driver. Keep `weights_dll` empty and use the default SDR-compatible encoding and single-frame scheduling.
+- A locally licensed `nvngx_dlssnr.dll` compatible with those kernels (the upstream project lists 310.8 and 310.9.16). NeuralFX checks this file with Windows Authenticode using cached trust data and keeps a read handle open. It passes the directory to the runtime. The signature check covers the model file only. No second DXGI proxy belongs in this directory.
+
+Use the existing `neural_strength` control. A live change adjusts both detail and color. Zero preserves the original image and resets history. This path feeds the composed SDR frame, including the HUD, to the runtime once per Present. It bypasses the built-in screen-space pass, LUT, grading and sharpening. The runtime can return an unchanged image during loading or on timeout. A failed session leaves the game frame untouched until reinitialization. Without the RDNA2 directory the built-in path below remains active.
+
+D3D11 and D3D12 share textures and a fence on the same adapter. A synchronous wait for the output can increase frame time. Only explicit per-frame engine velocity submissions enable history. No automatic motion survey runs. The runtime receives neither material IDs nor a separate reflections buffer. Appearance changes depend on the external network.
+
+The portable `neuralfx_nr_dispatch_tests` exercise a simulated API. On a compatible Windows host, set `NEURALFX_NR_TEST_DIR` to the absolute runtime directory and run `ctest -C Release -R neuralfx_nr_gpu_tests --output-on-failure` from the build directory. The test skips without the variable and fails if the runtime only copies input. It checks a synthetic SDR pattern with and without a synthetic zero-velocity texture. In-game object motion and temporal quality require separate validation.
+
+## Built-in neural rendering
+
+This experimental package is based on v4.2.0. Install the DLL, shaders and INI together. The supplied INI enables the complete path at `neural_strength=0.50`. To keep an older INI, set that single key in `raytracing` mode. The former appearance setting is ignored. Compare 0 and 0.50 without restarting. Zero bypasses the neural adjustments and clears history while conventional ray tracing and grading remain active. The log reports `Neural appearance ready` after successful allocation. If allocation fails, only local recovery remains available in the color pass.
+
+The material network estimates asphalt, foliage, paint and metal scores from local linear color and contrast. Low scores represent unknown material. In raytracing mode, material scores modulate screen-space reflection and bounce strengths. Geometry and reflections still come from visible color and depth. Without depth, the color path runs without geometry cues.
+
+The decoder predicts diffuse gain, specular light and texture. A conditional diffusion sampler uses three denoising evaluations on scalar microdetail, starting from deterministic spatial noise. Local detail recovery and appearance contribute to the same signed RGB correction before temporal blending. The final pass applies the combined correction once. An external residual supplied through the renderer API still takes priority.
+
+### Native motion input
+
+Neither game has a verified engine velocity binding in this project. Without a submission the neural passes use the current frame only. Camera reprojection for FSR stays independent.
+
+An engine integration can call `submit_engine_motion(backbuffer, view)` from `src/renderer/engine_motion.hpp` immediately before each Present. The view must belong to the same D3D11 device, cover the output at mip zero in single-sample RG16F or RG32F and encode previous pixel minus current pixel, X right and Y down, excluding jitter. Supply camera and object motion together. Omit the submission on cuts. Each submission is consumed once. This is a NeuralFX interface, not an existing SCS SDK function.
+
+### Training
+
+Run `python tools/train_neural.py` for local recovery and `python tools/detail_diffusion.py` for microdetail diffusion. The latter trains on 48,000 synthetic scalar samples with three signal levels and evaluates 4096 held-out examples. The sampler estimates clean detail under Gaussian noise conditioned on local contrast and material roughness.
+
+Run `python tools/train_appearance.py` with NumPy 2.3.5 to regenerate the embedded weights from 48,000 synthetic examples. Validation uses a separate seed and 10,000 samples. Check the exported shader with the Windows shader and screen-space tests. Rebuild the package after exporting.
+
+Use `python tools/train_appearance.py --dataset my-scenes` to replace classifier and decoder training with aligned reference frames. Put separate routes or sequences in `my-scenes/train` and `my-scenes/validation` as NPZ files. Each frame needs the following arrays at identical resolution.
+
+| Key | Format | Meaning |
+|---|---|---|
+| rgb | H × W × 3 float | Linear RGB before appearance in [0, 1] |
+| material | H × W signed integer | −1 ignore, 0 asphalt, 1 foliage, 2 paint, 3 metal, 4 other |
+| slope | H × W float | View normal Y in [−1, 1] |
+| targets | H × W × 3 float | Diffuse gain and specular light in [0, 1], signed microdetail in [−1, 1] before shader scaling |
+
+Ordinary screenshots alone lack these labels and lighting targets. Use aligned reference passes. The loader samples up to 4096 labeled pixels per frame. Temporal gate supervision stays synthetic. The reported lighting and detail errors are relative to predicting zero on the reference channels. They exclude final compositing and display transforms.
 
 ## Screen-space ray tracing
 
@@ -155,6 +202,6 @@ Start with `mode=hook`, then try `copy`, `fullscreen`, and `rcas`. In each mode,
 
 BLOCKED: identifying scene color before the HUD and enabling EASU. Reason: the plugin currently uses the composed backbuffer for color. It captures a depth target for screen-space ray tracing but does not identify the game's internal scene color target. Required next investigation: classify RTVs and SRVs by usage sequence and format, and establish which resource contains the lower-resolution scene.
 
-BLOCKED: temporal FSR and neural enhancement. Reason: although depth is captured for screen-space tracing, motion vectors, jitter, and a validated GPU ONNX model have not been obtained. Evidence: the local FidelityFX-FSR2 reference provides DX12/Vulkan backends and requires those temporal inputs. Required next investigation: validate actual frame resources, then integrate a compatible D3D11/DirectML backend.
+Native velocity binding is pending verification in both games.
 
 References: [AMD FSR1](https://gpuopen.com/fidelityfx-superresolution/), [FSR1 source code](https://github.com/GPUOpen-Effects/FidelityFX-FSR), [FSR2 requirements](https://github.com/GPUOpen-Effects/FidelityFX-FSR2), [DXGI swapchain creation](https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgifactory-createswapchain).

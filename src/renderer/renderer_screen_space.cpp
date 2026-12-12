@@ -10,17 +10,19 @@ void Renderer::render_processed() {
         return;
     }
     if (config_.raytracing.debug_view != TraceDebugView::Off) {
+        appearance_.invalidate();
         auto* pixel = resources_.needs_srgb_conversion() ? srgb_copy_pixel_.Get() : copy_pixel_.Get();
         draw(pixel, resources_.traced_input(), resources_.output());
         return;
     }
-    render_photoreal(resources_.traced_input(), ColorEncoding::Linear);
+    render_photoreal(resources_.traced_input(), ColorEncoding::Linear, depth.Get());
 }
 
 bool Renderer::render_screen_space(ID3D11ShaderResourceView* depth) {
     auto constants = make_screen_space_constants(config_.raytracing,
         resources_.width(), resources_.height(), input_encoding());
     if (!constants) return false;
+    constants->neural_strength = config_.photoreal.neural_strength;
     screen_space_.render(context_.Get(), {resources_.input(), depth, resources_.traced_output(),
         resources_.width(), resources_.height()}, *constants);
     return true;

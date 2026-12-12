@@ -4,6 +4,16 @@
 #include "raytracing_reflection.hlsl"
 #include "raytracing_debug.hlsl"
 
+#include "material_features.hlsl"
+
+float2 MaterialResponse(int2 pixel, float3 rgb) {
+    if (neural_strength <= 0.0) return float2(1, 1);
+    float4 scores = ClassifyMaterial(rgb, Brightness(rgb), Neighborhood(pixel));
+    float2 response = float2(dot(scores, float4(0.12, 0.32, 0.04, -0.18)),
+        dot(scores, float4(-0.12, -0.35, 0.32, 0.55)));
+    return 1.0 + neural_strength * clamp(response, -0.4, 0.6);
+}
+
 bool HasEffects() {
     return reflection_strength > 0.0 || occlusion_strength > 0.0 || bounce_strength > 0.0;
 }
@@ -19,7 +29,8 @@ float4 TraceMain(PixelInput input) : SV_Target {
     if (skipped || !HasEffects()) return float4(color, original.a);
     float3 position = ViewPosition(PixelUv(pixel), view_depth);
     float3 normal = ViewNormal(pixel, position);
-    color = ApplyOcclusion(color, pixel, position, normal);
-    color = ApplyReflection(color, pixel, position, normal);
+    float2 response = MaterialResponse(pixel, color);
+    color = ApplyOcclusion(color, pixel, position, normal, response.x);
+    color = ApplyReflection(color, pixel, position, normal, response.y);
     return float4(saturate(color), original.a);
 }

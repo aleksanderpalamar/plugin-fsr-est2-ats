@@ -16,7 +16,7 @@ float4 PhotorealMain(PixelInput input) : SV_Target {
     float4 original = source_texture.Load(int3(position, 0));
     float3 color = decode_input != 0 ? SrgbToLinear(original.rgb) : original.rgb;
     color = ApplyNeural(color, input.uv);
-    color = ApplyClarity(color, input.uv, position, limit, 1.0 / float2(width, height));
+    color = ApplyLocalDetail(color, input.uv, position, limit, 1.0 / float2(width, height));
     color = ApplyExposure(color);
     color = ApplyBlackLevel(color);
     color = ShapeHighlights(color);

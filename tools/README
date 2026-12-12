@@ -7,6 +7,10 @@ Português
 3. Ajuste NeuralFX/neuralfx.ini conforme desejar.
 4. Consulte NeuralFX/logs/neuralfx.log para confirmar o carregamento.
 
+Em Windows x64, a pasta opcional NeuralFX/RDNA2 seleciona o runtime externo HexNeural em mode=raytracing ou photoreal. O pacote não inclui esse runtime, seus kernels nem os pesos. Consulte o README.md da branch para os arquivos necessários. O caminho externo usa o quadro completo com HUD e substitui os passes internos. Falha na sessão preserva a imagem original. Sem vetores enviados pela engine, o histórico neural fica desativado.
+
+O controle neural_strength=0.50 ajusta cor e detalhe durante o jogo. Sem a pasta RDNA2, o plugin usa os modelos internos treinados com dados sintéticos.
+
 O pacote inclui LUTs para ETS2 e ATS, além de um segundo perfil para ETS2. Para usar o segundo perfil do ETS2, defina lut_path=luts/neuralfx-ets2-profile-2.cube no INI; para usar a LUT do ATS, defina lut_path=luts/neuralfx-ats.cube.
 O modo raytracing usa a imagem e a profundidade do jogo para reflexos e iluminação aproximados em espaço de tela. Ele não inclui objetos fora da tela. A LUT e o RCAS continuam ativos.
 As chaves rt_* do INI ajustam intensidade, alcance e projeção do raytracing e são recarregadas em até um segundo. Para calibrar rt_near_plane, rt_far_plane, rt_vertical_fov e rt_depth, use rt_debug=depth até a profundidade formar um gradiente suave e rt_debug=normals até o chão aparecer verde-claro; depois volte para rt_debug=off.
@@ -18,6 +22,10 @@ English
 2. Extract dxgi.dll and the NeuralFX folder to bin/win_x64, next to the game executable.
 3. Adjust NeuralFX/neuralfx.ini as desired.
 4. Check NeuralFX/logs/neuralfx.log to confirm that the plugin loaded.
+
+On Windows x64, the optional NeuralFX/RDNA2 folder selects the external HexNeural runtime in raytracing or photoreal mode. Supply the runtime, kernels and model separately as described in the branch README.md. The external path processes the whole frame including HUD and replaces the built-in passes. Session failure preserves the original image. Neural history requires engine velocities.
+
+The live neural_strength=0.50 setting controls detail and color together. Without the RDNA2 folder NeuralFX uses its built-in models trained on synthetic data.
 
 The package includes LUTs for ETS2 and ATS, plus a second ETS2 profile. To use the second ETS2 profile, set lut_path=luts/neuralfx-ets2-profile-2.cube in the INI; to use the ATS LUT, set lut_path=luts/neuralfx-ats.cube.
 Raytracing mode uses the game's color and depth buffers for approximate screen-space reflections and lighting. It cannot include off-screen objects. LUT grading and RCAS remain active.

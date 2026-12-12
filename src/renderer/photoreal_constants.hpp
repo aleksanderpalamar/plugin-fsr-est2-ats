@@ -5,6 +5,8 @@
 #include <cstdint>
 
 namespace neuralfx {
+enum class NeuralSource : std::uint32_t { None, External, Unified };
+
 struct alignas(16) PhotorealConstants {
     float rcas_strength;
     float exposure_ev;
@@ -24,7 +26,7 @@ struct alignas(16) PhotorealConstants {
     float lut_size;
     std::uint32_t decode_input;
     std::uint32_t srgb_target;
-    std::uint32_t has_neural;
+    NeuralSource neural_source;
     std::uint32_t has_lut;
     float frame_index;
     float padding[3];
@@ -55,7 +57,7 @@ inline PhotorealConstants make_photoreal_constants(const Config& config,
         static_cast<float>(lut_size),
         static_cast<std::uint32_t>(decode_input),
         static_cast<std::uint32_t>(srgb_target),
-        static_cast<std::uint32_t>(neural_available && settings.neural_strength > 0.0f),
+        neural_available && settings.neural_strength > 0.0f ? NeuralSource::External : NeuralSource::None,
         static_cast<std::uint32_t>(lut_size > 1 && settings.lut_strength > 0.0f),
         frame_index,
         {0.0f, 0.0f, 0.0f}

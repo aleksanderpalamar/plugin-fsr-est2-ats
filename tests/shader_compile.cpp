@@ -31,5 +31,6 @@ int main() {
     if (!compile(raytracing, "TraceMain", "ps_5_0")) return 7;
     if (!compile(directory / L"scene_tracer.hlsl", "TraceSceneMain", "cs_5_0")) return 8;
     if (!compile(fullscreen, "SrgbCopyMain", "ps_5_0")) return 9;
+    if (!compile(directory / L"appearance.hlsl", "AppearanceMain", "ps_5_0")) return 10;
     return 0;
 }

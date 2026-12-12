@@ -6,6 +6,8 @@
 #include "renderer/lut_resource.hpp"
 #include "renderer/frame_status.hpp"
 #include "renderer/screen_space_pass.hpp"
+#include "renderer/appearance_pass.hpp"
+#include "nr/session.hpp"
 
 #include <d3d11.h>
 #include <dxgi.h>
@@ -32,13 +34,19 @@ private:
         ID3D11RenderTargetView* output, ID3D11ShaderResourceView* neural = nullptr,
         ID3D11ShaderResourceView* lut = nullptr, ID3D11Buffer* parameters = nullptr);
     void render_processed();
-    void render_photoreal(ID3D11ShaderResourceView* input, ColorEncoding encoding);
+    FrameStatus render_nr();
+    void render_photoreal(ID3D11ShaderResourceView* input, ColorEncoding encoding,
+        ID3D11ShaderResourceView* depth = nullptr);
     bool render_screen_space(ID3D11ShaderResourceView* depth);
     ColorEncoding input_encoding() const noexcept;
     void poll_hotkey() noexcept;
     void poll_config();
     void load_lut();
 
+    enum class Backend { BuiltIn, Rdna2, Failed };
+    Backend backend_ = Backend::BuiltIn;
+    std::unique_ptr<nr::Session> nr_;
+    Microsoft::WRL::ComPtr<ID3D11PixelShader> linear_copy_pixel_;
     std::mutex mutex_;
     IDXGISwapChain* active_swapchain_ = nullptr;
     bool initialized_ = false;
@@ -48,6 +56,8 @@ private:
     RenderResourceManager resources_;
     GpuProfiler profiler_;
     ScreenSpacePass screen_space_;
+    AppearancePass appearance_;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> engine_motion_;
     Microsoft::WRL::ComPtr<ID3D11Device> device_;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> context_;
     Microsoft::WRL::ComPtr<ID3D11VertexShader> vertex_;

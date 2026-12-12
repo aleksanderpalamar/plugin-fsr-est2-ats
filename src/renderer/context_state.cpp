@@ -42,9 +42,9 @@ ContextState::ContextState(ID3D11DeviceContext* context) noexcept : context_(con
     context_->GSGetShader(geometry_.GetAddressOf(), nullptr, nullptr);
     context_->HSGetShader(hull_.GetAddressOf(), nullptr, nullptr);
     context_->DSGetShader(domain_.GetAddressOf(), nullptr, nullptr);
-    ID3D11ShaderResourceView* raw_resources[3]{};
-    context_->PSGetShaderResources(0, 3, raw_resources);
-    for (UINT index = 0; index < 3; ++index) resources_[index].Attach(raw_resources[index]);
+    ID3D11ShaderResourceView* raw_resources[4]{};
+    context_->PSGetShaderResources(0, 4, raw_resources);
+    for (UINT index = 0; index < 4; ++index) resources_[index].Attach(raw_resources[index]);
     context_->PSGetSamplers(0, 1, sampler_.GetAddressOf());
     constants_ = read_pixel_constants(context_.Get());
     context_->IAGetInputLayout(layout_.GetAddressOf());
@@ -66,9 +66,9 @@ ContextState::~ContextState() {
     context_->GSSetShader(geometry_.Get(), nullptr, 0);
     context_->HSSetShader(hull_.Get(), nullptr, 0);
     context_->DSSetShader(domain_.Get(), nullptr, 0);
-    ID3D11ShaderResourceView* raw_resources[3]{};
-    for (UINT index = 0; index < 3; ++index) raw_resources[index] = resources_[index].Get();
-    context_->PSSetShaderResources(0, 3, raw_resources);
+    ID3D11ShaderResourceView* raw_resources[4]{};
+    for (UINT index = 0; index < 4; ++index) raw_resources[index] = resources_[index].Get();
+    context_->PSSetShaderResources(0, 4, raw_resources);
     ID3D11SamplerState* sampler = sampler_.Get();
     context_->PSSetSamplers(0, 1, &sampler);
     write_pixel_constants(context_.Get(), constants_);

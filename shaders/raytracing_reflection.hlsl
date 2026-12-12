@@ -120,8 +120,8 @@ Reflection TraceReflection(int2 pixel, float3 position, float3 normal) {
         InterleavedGradientNoise(float2(pixel)), direction.y > 0.0);
 }
 
-float3 ApplyReflection(float3 color, int2 pixel, float3 position, float3 normal) {
+float3 ApplyReflection(float3 color, int2 pixel, float3 position, float3 normal, float gain) {
     if (reflection_strength <= 0.0) return color;
     Reflection reflection = TraceReflection(pixel, position, normal);
-    return lerp(color, reflection.color, saturate(reflection_strength * reflection.weight));
+    return lerp(color, reflection.color, saturate(reflection_strength * reflection.weight * gain));
 }

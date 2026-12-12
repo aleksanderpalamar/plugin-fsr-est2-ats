@@ -7,9 +7,9 @@ Português
 3. Ajuste NeuralFX/neuralfx.ini conforme desejar.
 4. Consulte NeuralFX/logs/neuralfx.log para confirmar o carregamento.
 
-Diagnóstico de movimento nativo. Ainda não foi identificado um buffer de velocidade do ETS2 ou ATS. Sem uma textura válida a rede usa apenas o quadro atual. Com TAA ligado e FSR desligado, entre na estrada e procure NativeMotion em NeuralFX/logs/neuralfx.log. A sondagem registra metadados locais de três passes candidatos.
+Em Windows x64, a pasta opcional NeuralFX/RDNA2 seleciona o runtime externo HexNeural em mode=raytracing ou photoreal. O pacote não inclui esse runtime, seus kernels nem os pesos. Consulte o README.md da branch para os arquivos necessários. O caminho externo usa o quadro completo com HUD e substitui os passes internos. Falha na sessão preserva a imagem original. Sem vetores enviados pela engine, o histórico neural fica desativado.
 
-Esta versão experimental já vem com mode=raytracing e neural_strength=0.50. Esse único controle ajusta a renderização neural integrada. Para comparar, use neural_strength=0.0. Confira Neural appearance ready no log. Os pesos foram treinados com exemplos sintéticos. Pode haver artefatos no HUD e em movimento.
+O controle neural_strength=0.50 ajusta cor e detalhe durante o jogo. Sem a pasta RDNA2, o plugin usa os modelos internos treinados com dados sintéticos.
 
 O pacote inclui LUTs para ETS2 e ATS, além de um segundo perfil para ETS2. Para usar o segundo perfil do ETS2, defina lut_path=luts/neuralfx-ets2-profile-2.cube no INI; para usar a LUT do ATS, defina lut_path=luts/neuralfx-ats.cube.
 O modo raytracing usa a imagem e a profundidade do jogo para reflexos e iluminação aproximados em espaço de tela. Ele não inclui objetos fora da tela. A LUT e o RCAS continuam ativos.
@@ -23,9 +23,9 @@ English
 3. Adjust NeuralFX/neuralfx.ini as desired.
 4. Check NeuralFX/logs/neuralfx.log to confirm that the plugin loaded.
 
-Native motion diagnostics. No verified ETS2 or ATS velocity buffer is available. Without an engine submission, neural history stays off. Enable TAA, leave FSR off, drive and check NeuralFX/logs/neuralfx.log for NativeMotion entries.
+On Windows x64, the optional NeuralFX/RDNA2 folder selects the external HexNeural runtime in raytracing or photoreal mode. Supply the runtime, kernels and model separately as described in the branch README.md. The external path processes the whole frame including HUD and replaces the built-in passes. Session failure preserves the original image. Neural history requires engine velocities.
 
-This preview ships with mode=raytracing and neural_strength=0.50. Use this single control for neural rendering. Set it to zero for comparison. Check the log for Neural appearance ready. Training used synthetic data. Motion and HUD artifacts may occur.
+The live neural_strength=0.50 setting controls detail and color together. Without the RDNA2 folder NeuralFX uses its built-in models trained on synthetic data.
 
 The package includes LUTs for ETS2 and ATS, plus a second ETS2 profile. To use the second ETS2 profile, set lut_path=luts/neuralfx-ets2-profile-2.cube in the INI; to use the ATS LUT, set lut_path=luts/neuralfx-ats.cube.
 Raytracing mode uses the game's color and depth buffers for approximate screen-space reflections and lighting. It cannot include off-screen objects. LUT grading and RCAS remain active.

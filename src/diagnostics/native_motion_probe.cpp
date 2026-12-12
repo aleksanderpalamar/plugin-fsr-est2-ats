@@ -1,11 +1,8 @@
-#include "dxgi/swapchain_access.hpp"
-#include "temporal/scene_tracker.hpp"
 #include "diagnostics/native_motion_probe.hpp"
 #include "common/logger.hpp"
 
 #include <array>
 #include <string>
-#include <mutex>
 
 namespace neuralfx::diagnostics {
 namespace {
@@ -59,53 +56,5 @@ temporal::DrawDecision NativeMotionProbe::first_draw(ID3D11DeviceContext* contex
         log("NativeMotion inventory failed");
     }
     return DrawDecision::Proceed;
-}
-
-namespace {
-struct Survey {
-    std::mutex mutex;
-    NativeMotionProbe listener;
-    unsigned cooldown = 0;
-    bool recording = false;
-    bool installed = false;
-};
-
-Survey& survey() {
-    static Survey state;
-    return state;
-}
-}
-
-void begin_motion_inventory(IDXGISwapChain* swapchain) noexcept {
-    auto& state = survey();
-    std::lock_guard guard(state.mutex);
-    auto& tracker = temporal::scene_tracker();
-    if (tracker.active() || state.listener.complete()) return;
-    if (state.cooldown > 0) {
-        --state.cooldown;
-        return;
-    }
-    state.cooldown = 59;
-    auto target = access_swapchain(swapchain);
-    if (!target) return;
-    if (!state.installed) {
-        if (!temporal::install_scene_hooks(target->context.Get())) return;
-        state.installed = true;
-        log("NativeMotion TAA inventory armed");
-    }
-    tracker.attach(&state.listener);
-    tracker.set_active(true);
-    state.recording = true;
-    tracker.start_frame(target->backbuffer.Get(), temporal::TrackingMode::BindingsOnly);
-}
-
-void end_motion_inventory() noexcept {
-    auto& state = survey();
-    std::lock_guard guard(state.mutex);
-    if (!state.recording) return;
-    auto& tracker = temporal::scene_tracker();
-    tracker.set_active(false);
-    tracker.detach(&state.listener);
-    state.recording = false;
 }
 }

@@ -46,10 +46,12 @@ bool Dx12Context::submit(std::uint64_t wait_value) noexcept {
     if (wait_value > 0 && FAILED(queue_->Wait(shared_fence_.Get(), wait_value))) return false;
     ID3D12CommandList* lists[]{list_.Get()};
     queue_->ExecuteCommandLists(1, lists);
+    pending_ = true;
     ++local_value_;
     if (FAILED(queue_->Signal(local_fence_.Get(), local_value_))) return false;
     if (FAILED(local_fence_->SetEventOnCompletion(local_value_, event_))) return false;
     if (WaitForSingleObject(event_, wait_milliseconds) != WAIT_OBJECT_0) return false;
+    pending_ = false;
     return SUCCEEDED(allocator_->Reset()) && SUCCEEDED(list_->Reset(allocator_.Get(), nullptr));
 }
 }

@@ -27,6 +27,11 @@ float4 CopyMain(VertexOutput input) : SV_Target {
     return source_texture.Load(int3(position, 0));
 }
 
+float4 LinearCopyMain(VertexOutput input) : SV_Target {
+    float4 color = CopyMain(input);
+    return float4(SrgbToLinear(color.rgb), color.a);
+}
+
 float4 SrgbCopyMain(VertexOutput input) : SV_Target {
     float4 color = CopyMain(input);
     return float4(LinearToSrgb(color.rgb), color.a);

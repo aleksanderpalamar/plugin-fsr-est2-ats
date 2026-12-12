@@ -5,9 +5,6 @@
 #include <atomic>
 
 namespace neuralfx::diagnostics {
-void begin_motion_inventory(IDXGISwapChain* swapchain) noexcept;
-void end_motion_inventory() noexcept;
-
 class NativeMotionProbe final : public temporal::PassListener {
 public:
     temporal::DrawDecision first_draw(ID3D11DeviceContext* context,

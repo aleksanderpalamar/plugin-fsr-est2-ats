@@ -68,7 +68,22 @@ The package includes `NeuralFX/luts/neuralfx-ets2.cube`, `NeuralFX/luts/neuralfx
 
 In `photoreal` and `raytracing` modes, the backbuffer is copied before `Present`. Ray tracing adds a screen-space pass before color processing. The color pass writes sRGB to an `R16G16B16A16_FLOAT` intermediate target; the finishing pass applies RCAS, grain, and dither to the backbuffer. The `exposure_ev`, `contrast`, `saturation`, `clarity`, `highlight_boost`, `highlight_warmth`, `shadow_coolness`, `neural_strength`, `black_level`, `lut_strength`, `grain_strength`, `tone_strength`, `highlight_start`, `highlight_end`, and `photoreal_sharpness` parameters, and every `rt_*` key, can be changed in the INI while the game is running; the plugin reloads them within one second. The initial `photoreal_sharpness` value is 0.30. `lut_path` points to a 3D `.cube` LUT with a 0-to-1 domain and a size from 2 to 64, relative to the `NeuralFX` folder. The LUT is optional and is applied only when `lut_strength` is greater than zero.
 
-## Unified neural rendering preview
+## RDNA2 neural rendering
+
+The external path targets the [HexNeural RDNA2 runtime](https://github.com/philippraschke75-spec/HexNeural/tree/40169efc8d26647357cb5f6b54b65ba4b02636c1/src/opennr) on Windows x64. NeuralFX implements a client for the v1 `LmxxfNrGetApi` interface. The NVIDIA SDK, network weights, compiled kernels and third-party executables are absent from this repository and the package. Visual equivalence, AMD performance and Proton compatibility remain unverified.
+
+In `photoreal` and `raytracing`, the presence of a `NeuralFX/RDNA2` directory selects this path at initialization. Only install trusted code there. The layout is specific to the external runtime.
+
+- `Rdna2NrRuntime.dll`, `nr_runtime.dll`, `Rdna2NrRuntime.ini` and the matching kernel directory referenced by `data_dir` (such as `nr_data_h15`). The runtime requires the AMD HIP driver. Keep `weights_dll` empty and use the default SDR-compatible encoding and single-frame scheduling.
+- A locally licensed `nvngx_dlssnr.dll` compatible with those kernels (the upstream project lists 310.8 and 310.9.16). NeuralFX checks this file with Windows Authenticode using cached trust data and keeps a read handle open. It passes the directory to the runtime. The signature check covers the model file only. No second DXGI proxy belongs in this directory.
+
+Use the existing `neural_strength` control. A live change adjusts both detail and color. Zero preserves the original image and resets history. This path feeds the composed SDR frame, including the HUD, to the runtime once per Present. It bypasses the built-in screen-space pass, LUT, grading and sharpening. The runtime can return an unchanged image during loading or on timeout. A failed session leaves the game frame untouched until reinitialization. Without the RDNA2 directory the built-in path below remains active.
+
+D3D11 and D3D12 share textures and a fence on the same adapter. A synchronous wait for the output can increase frame time. Only explicit per-frame engine velocity submissions enable history. No automatic motion survey runs. The runtime receives neither material IDs nor a separate reflections buffer. Appearance changes depend on the external network.
+
+The portable `neuralfx_nr_dispatch_tests` exercise a simulated API. On a compatible Windows host, set `NEURALFX_NR_TEST_DIR` to the absolute runtime directory and run `ctest -C Release -R neuralfx_nr_gpu_tests --output-on-failure` from the build directory. The test skips without the variable and fails if the runtime only copies input. It checks a synthetic SDR pattern with and without a synthetic zero-velocity texture. In-game object motion and temporal quality require separate validation.
+
+## Built-in neural rendering
 
 This experimental package is based on v4.2.0. Install the DLL, shaders and INI together. The supplied INI enables the complete path at `neural_strength=0.50`. To keep an older INI, set that single key in `raytracing` mode. The former appearance setting is ignored. Compare 0 and 0.50 without restarting. Zero bypasses the neural adjustments and clears history while conventional ray tracing and grading remain active. The log reports `Neural appearance ready` after successful allocation. If allocation fails, only local recovery remains available in the color pass.
 
@@ -76,11 +91,9 @@ The material network estimates asphalt, foliage, paint and metal scores from loc
 
 The decoder predicts diffuse gain, specular light and texture. A conditional diffusion sampler uses three denoising evaluations on scalar microdetail, starting from deterministic spatial noise. Local detail recovery and appearance contribute to the same signed RGB correction before temporal blending. The final pass applies the combined correction once. An external residual supplied through the renderer API still takes priority.
 
-### Native motion diagnostic build
+### Native motion input
 
-The neural pass only reprojects history with an explicitly supplied velocity texture. The current ETS2 and ATS builds have no verified binding in this project. Expect `NativeMotion unavailable; neural history bypassed` on an unmodified game. The spatial neural models continue to run. Camera reprojection for FSR and its debug inset are independent.
-
-With TAA on and FSR off, the diagnostic build inventories pixel shader textures at the first draw of a suspected TAA resolve. It samples one frame in sixty while the scene tracker is idle and stops after three matches. Look for `NativeMotion` in `NeuralFX/logs/neuralfx.log`. The report includes slots, format numbers, debug names when present, dimensions, samples and bind flags. It does not read image pixels or upload anything. A resource name or format alone cannot establish direction, scale or independent object motion.
+Neither game has a verified engine velocity binding in this project. Without a submission the neural passes use the current frame only. Camera reprojection for FSR stays independent.
 
 An engine integration can call `submit_engine_motion(backbuffer, view)` from `src/renderer/engine_motion.hpp` immediately before each Present. The view must belong to the same D3D11 device, cover the output at mip zero in single-sample RG16F or RG32F and encode previous pixel minus current pixel, X right and Y down, excluding jitter. Supply camera and object motion together. Omit the submission on cuts. Each submission is consumed once. This is a NeuralFX interface, not an existing SCS SDK function.
 

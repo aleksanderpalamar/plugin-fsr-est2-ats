@@ -62,12 +62,11 @@ BoundTargets bound_targets(ID3D11DeviceContext* context) {
 }
 }
 
-void SceneTracker::start_frame(ID3D11Texture2D* backbuffer, TrackingMode mode) noexcept {
+void SceneTracker::start_frame(ID3D11Texture2D* backbuffer) noexcept {
     std::lock_guard lock(mutex_);
     auto surface = surface_of(backbuffer);
     recording_ = active() && surface.has_value();
     if (!recording_) return;
-    mode_ = mode;
     recognizer_.begin_frame(*surface);
     ++index_;
     captured_ = false;
@@ -82,8 +81,7 @@ void SceneTracker::targets_bound(ID3D11DeviceContext* context) noexcept {
     if (!recording_) return;
     try {
         auto bound = bound_targets(context);
-        if (recognizer_.bind(bound.colors, bound.depth) == PassRole::SceneGeometry &&
-            mode_ == TrackingMode::Full) depth_ = bound.depth_texture;
+        if (recognizer_.bind(bound.colors, bound.depth) == PassRole::SceneGeometry) depth_ = bound.depth_texture;
     } catch (...) {
         recording_ = false;
     }
@@ -94,10 +92,6 @@ DrawDecision SceneTracker::draw(ID3D11DeviceContext* context) noexcept {
     std::lock_guard lock(mutex_);
     if (!recording_) return DrawDecision::Proceed;
     auto action = recognizer_.draw();
-    if (mode_ == TrackingMode::BindingsOnly) {
-        if (action == DrawAction::ReadResolve) notify(context, action);
-        return DrawDecision::Proceed;
-    }
     auto start = Clock::now();
     if (action == DrawAction::ReadCamera) captured_ = camera_.capture(context, index_);
     if (action == DrawAction::ReadResolve) resolved_ = resolve_.capture(context, index_);

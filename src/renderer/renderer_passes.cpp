@@ -12,6 +12,8 @@ HRESULT Renderer::compile_shaders() {
     if (FAILED(result)) return result;
     result = create_pixel_shader(device_.Get(), fullscreen, "CopyMain", copy_pixel_);
     if (FAILED(result)) return result;
+    if (backend_ == Backend::Rdna2)
+        return create_pixel_shader(device_.Get(), fullscreen, "LinearCopyMain", linear_copy_pixel_);
     result = create_pixel_shader(device_.Get(), fullscreen, "SrgbCopyMain", srgb_copy_pixel_);
     if (FAILED(result)) return result;
     result = create_pixel_shader(device_.Get(), fullscreen, "RcasMain", rcas_pixel_);

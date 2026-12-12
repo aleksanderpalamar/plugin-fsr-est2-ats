@@ -6,6 +6,10 @@ add_library(neuralfx_config STATIC src/config/config_parser.cpp src/config/live_
 target_compile_features(neuralfx_config PUBLIC cxx_std_20)
 target_include_directories(neuralfx_config PUBLIC src)
 enable_testing()
+add_executable(neuralfx_nr_dispatch_tests tests/nr_dispatch_tests.cpp)
+target_compile_features(neuralfx_nr_dispatch_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_nr_dispatch_tests PRIVATE src)
+add_test(NAME neuralfx_nr_dispatch_tests COMMAND neuralfx_nr_dispatch_tests)
 add_executable(neuralfx_appearance_tests tests/appearance_tests.cpp)
 target_link_libraries(neuralfx_appearance_tests PRIVATE neuralfx_config)
 target_compile_definitions(neuralfx_appearance_tests PRIVATE NEURALFX_DEFAULT_INI="${CMAKE_CURRENT_SOURCE_DIR}/config/neuralfx.ini")
@@ -91,6 +95,8 @@ add_library(dxgi SHARED
     src/screenshots/swapchain_reader.cpp
     src/screenshots/d3d11_readback.cpp
     src/renderer/renderer.cpp
+    src/renderer/renderer_settings.cpp
+    src/renderer/renderer_nr.cpp
     src/renderer/renderer_passes.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
@@ -234,6 +240,7 @@ add_dependencies(neuralfx_screen_space_pass_tests neuralfx_runtime_assets)
 add_dependencies(neuralfx_raytracing_gpu_tests neuralfx_runtime_assets)
 include(cmake/temporal_d3d11.cmake)
 include(cmake/upscale_dx12.cmake)
+include(cmake/neural_runtime.cmake)
 
 set(NEURALFX_PACKAGE_VERSION "$ENV{NEURALFX_PACKAGE_VERSION}")
 if(NEURALFX_PACKAGE_VERSION STREQUAL "")

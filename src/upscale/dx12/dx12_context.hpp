@@ -17,8 +17,10 @@ public:
 
     static std::unique_ptr<Dx12Context> create(IDXGIAdapter* adapter, HANDLE shared_fence);
     ID3D12Device* device() const noexcept { return device_.Get(); }
+    ID3D12CommandQueue* queue() const noexcept { return queue_.Get(); }
     ID3D12GraphicsCommandList* list() const noexcept { return list_.Get(); }
     void transition(ID3D12Resource* resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after) noexcept;
+    bool submission_pending() const noexcept { return pending_; }
     bool submit(std::uint64_t wait_value) noexcept;
 
 private:
@@ -30,6 +32,7 @@ private:
     Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> list_;
     Microsoft::WRL::ComPtr<ID3D12Fence> shared_fence_;
     Microsoft::WRL::ComPtr<ID3D12Fence> local_fence_;
+    bool pending_ = false;
     HANDLE event_ = nullptr;
     std::uint64_t local_value_ = 0;
 };

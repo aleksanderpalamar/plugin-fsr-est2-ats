@@ -1,0 +1,11 @@
+add_library(neuralfx_nr STATIC src/nr/bridge.cpp src/nr/runtime.cpp)
+target_compile_features(neuralfx_nr PUBLIC cxx_std_20)
+target_compile_definitions(neuralfx_nr PUBLIC UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_include_directories(neuralfx_nr PUBLIC src)
+target_link_libraries(neuralfx_nr PUBLIC neuralfx_dx_interop wintrust)
+target_link_libraries(dxgi PRIVATE neuralfx_nr)
+
+add_executable(neuralfx_nr_gpu_tests tests/nr_gpu_tests.cpp src/common/logger.cpp)
+target_link_libraries(neuralfx_nr_gpu_tests PRIVATE neuralfx_nr)
+add_test(NAME neuralfx_nr_gpu_tests COMMAND neuralfx_nr_gpu_tests)
+set_tests_properties(neuralfx_nr_gpu_tests PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)

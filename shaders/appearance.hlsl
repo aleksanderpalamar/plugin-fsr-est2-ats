@@ -6,12 +6,7 @@
 #include "detail_diffusion.hlsl"
 #include "neural_motion.hlsl"
 
-float3 AppearanceResidual(int2 pixel, float3 rgb, float light, float4 neighbors) {
-    float slope = 0.0;
-    if (appearance_depth != 0) {
-        if (IsBackground(DeviceDepthAt(pixel))) return 0.0;
-        slope = ViewNormal(pixel, ViewPositionAt(pixel)).y;
-    }
+float3 SurfaceResidual(int2 pixel, float3 rgb, float light, float4 neighbors, float slope) {
     float4 differences = light - neighbors;
     float activity = saturate(dot(abs(differences), float4(1, 1, 1, 1)));
     float detail = clamp(dot(differences, float4(1, 1, 1, 1)), -1.0, 1.0);
@@ -31,6 +26,18 @@ float3 AppearanceResidual(int2 pixel, float3 rgb, float light, float4 neighbors)
     float mask = smoothstep(0.45, 0.85, confidence) * smoothstep(0.0, 0.04, light)
         * (1.0 - smoothstep(0.8, 1.0, light));
     return clamp(diffuse + specular + textureDetail, -0.04, 0.08) * mask;
+}
+
+float3 AppearanceResidual(int2 pixel, float3 rgb, float light, float4 neighbors) {
+    float3 result = 0.0;
+    bool background = false;
+    if (appearance_depth != 0) background = IsBackground(DeviceDepthAt(pixel));
+    if (!background) {
+        float slope = 0.0;
+        if (appearance_depth != 0) slope = ViewNormal(pixel, ViewPositionAt(pixel)).y;
+        result = SurfaceResidual(pixel, rgb, light, neighbors, slope);
+    }
+    return result;
 }
 
 float4 AppearanceMain(PixelInput input) : SV_Target {

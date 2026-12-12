@@ -26,7 +26,7 @@ def frame_samples(frame, limit=4096, seed=37):
     padded = np.pad(luma, 1, mode="edge")
     center = luma[y, x]
     differences = np.stack([center - padded[y + dy, x + dx]
-                            for dy, dx in [(1, 2), (1, 0), (0, 2), (2, 0)]])
+                            for dy, dx in [(1, 2), (1, 0), (2, 1), (0, 1)]])
     activity = np.minimum(abs(differences).sum(0), 1)
     detail = np.clip(differences.sum(0), -1, 1)
     location = x.astype(np.float32) * np.float32(.06711056) + y.astype(np.float32) * np.float32(.00583715)

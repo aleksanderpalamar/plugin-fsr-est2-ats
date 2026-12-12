@@ -36,6 +36,25 @@ class AppearanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frame_samples(frame)
 
+    def test_frame_samples_only_cardinal_neighbors(self):
+        import numpy as np
+        from appearance_dataset import frame_samples
+        frame = dict(rgb=np.zeros((3, 3, 3)), material=np.full((3, 3), -1, dtype=int),
+                     slope=np.zeros((3, 3)), targets=np.zeros((3, 3, 3)))
+        frame["material"][1, 1] = 0
+        for row, col in np.ndindex(3, 3):
+            distance = abs(row - 1) + abs(col - 1)
+            if distance == 0:
+                continue
+            with self.subTest(row=row, col=col):
+                frame["rgb"].fill(0)
+                frame["rgb"][row, col] = 0.25
+                features, _, context, _ = frame_samples(frame)
+                expected = 0.25 if distance == 1 else 0.0
+                self.assertAlmostEqual(features[0, 3], expected)
+                self.assertAlmostEqual(context[0, 1], -expected)
+                self.assertEqual(context[0, 3] != 0, distance == 1)
+
     def test_conditional_denoising(self):
         import numpy as np
         from detail_diffusion import denoise

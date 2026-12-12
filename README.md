@@ -1,6 +1,6 @@
 # NeuralFX-ETS2
 
-Version 4.2.0 is a DXGI proxy for D3D11 post-processing in Euro Truck Simulator 2 and American Truck Simulator. It applies screen-space reflections and approximate indirect lighting to the game's SDR image using a captured depth buffer, followed by photorealistic grading, the included LUTs, and RCAS sharpening. The 4.1 minor series adds Steam screenshot integration. Version 4.1.0 failed in-game on both Windows and Proton because it skipped games with an existing screenshot handler. Version 4.1.1 intercepts the game's screenshot callback and captures the final processed frame. The user confirmed that F12 screenshots and ETS2 photo-mode captures retain the plugin effects in 4.1.1. ATS and the remaining platform checks still need verification.
+Version 4.3.0 is a DXGI proxy for D3D11 post-processing in Euro Truck Simulator 2 and American Truck Simulator. It applies screen-space reflections and approximate indirect lighting to the game's SDR image using a captured depth buffer, followed by photorealistic grading, the included LUTs, and RCAS sharpening. The 4.1 minor series adds Steam screenshot integration. Version 4.1.0 failed in-game on both Windows and Proton because it skipped games with an existing screenshot handler. Version 4.1.1 intercepts the game's screenshot callback and captures the final processed frame. The user confirmed that F12 screenshots and ETS2 photo-mode captures retain the plugin effects in 4.1.1. ATS and the remaining platform checks still need verification.
 
 ## Building on Windows
 
@@ -13,7 +13,7 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --build build --config Release --target neuralfx_package
 ```
 
-The expected output is `build/Release/dxgi.dll` alongside the `build/Release/NeuralFX` folder. By default, the installation package is written to `dist/FSR-ets2-ats-4.2.0.zip`, using `project(... VERSION ...)` in CMake. Shaders are compiled at runtime during initialization to make testing easier. The DLL uses x64 MASM to preserve the arguments of exports forwarded to Windows DXGI.
+The expected output is `build/Release/dxgi.dll` alongside the `build/Release/NeuralFX` folder. By default, the installation package is written to `dist/FSR-ets2-ats-4.3.0.zip`, using `project(... VERSION ...)` in CMake. Shaders are compiled at runtime during initialization to make testing easier. The DLL uses x64 MASM to preserve the arguments of exports forwarded to Windows DXGI.
 
 Before installing, validate the exports on the same Windows system with `powershell -ExecutionPolicy Bypass -File tools/check-exports.ps1 build/Release/dxgi.dll`. If the script fails, the DLL is not ready for that system.
 
@@ -85,7 +85,7 @@ The portable `neuralfx_nr_dispatch_tests` exercise a simulated API. On a compati
 
 ## Built-in neural rendering
 
-This experimental package is based on v4.2.0. Install the DLL, shaders and INI together. The supplied INI enables the complete path at `neural_strength=0.50`. To keep an older INI, set that single key in `raytracing` mode. The former appearance setting is ignored. Compare 0 and 0.50 without restarting. Zero bypasses the neural adjustments and clears history while conventional ray tracing and grading remain active. The log reports `Neural appearance ready` after successful allocation. If allocation fails, only local recovery remains available in the color pass.
+NeuralFX 4.3.0 includes the built-in neural models. Install the DLL, shaders and INI together. The supplied INI enables the complete path at `neural_strength=0.50`. To keep an older INI, set that single key in `raytracing` mode. The former appearance setting is ignored. Compare 0 and 0.50 without restarting. Zero bypasses the neural adjustments and clears history while conventional ray tracing and grading remain active. The log reports `Neural appearance ready` after successful allocation. If allocation fails, only local recovery remains available in the color pass.
 
 The material network estimates asphalt, foliage, paint and metal scores from local linear color and contrast. Low scores represent unknown material. In raytracing mode, material scores modulate screen-space reflection and bounce strengths. Geometry and reflections still come from visible color and depth. Without depth, the color path runs without geometry cues.
 

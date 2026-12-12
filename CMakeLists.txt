@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(NeuralFX_ETS2 VERSION 4.2.0 LANGUAGES CXX)
+project(NeuralFX_ETS2 VERSION 4.3.0 LANGUAGES CXX)
 
 add_library(neuralfx_config STATIC src/config/config_parser.cpp src/config/live_settings.cpp
     src/renderer/lut_data.cpp)

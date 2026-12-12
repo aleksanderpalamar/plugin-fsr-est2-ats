@@ -29,4 +29,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" "dist/FSR-ets2-ats-${RELEASE_TAG#v}.zip" --verify-tag --generate-notes --title "NeuralFX $RELEASE_TAG"
+        run: |
+          package="dist/FSR-ets2-ats-${RELEASE_TAG#v}.zip"
+          if gh release view "$RELEASE_TAG" >/dev/null; then
+            gh release upload "$RELEASE_TAG" "$package"
+          else
+            gh release create "$RELEASE_TAG" "$package" --verify-tag --generate-notes --title "NeuralFX $RELEASE_TAG"
+          fi

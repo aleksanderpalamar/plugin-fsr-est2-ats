@@ -1,6 +1,6 @@
 # NeuralFX-ETS2
 
-Version 4.1.1 is a DXGI proxy for D3D11 post-processing in Euro Truck Simulator 2 and American Truck Simulator. It applies screen-space reflections and approximate indirect lighting to the game's SDR image using a captured depth buffer, followed by photorealistic grading, the included LUTs, and RCAS sharpening. The 4.1 minor series adds Steam screenshot integration. Version 4.1.0 failed in-game on both Windows and Proton because it skipped games with an existing screenshot handler. Version 4.1.1 intercepts the game's screenshot callback and captures the final processed frame. The user confirmed that F12 screenshots and ETS2 photo-mode captures retain the plugin effects in 4.1.1. ATS and the remaining platform checks still need verification.
+Version 4.2.0 is a DXGI proxy for D3D11 post-processing in Euro Truck Simulator 2 and American Truck Simulator. It applies screen-space reflections and approximate indirect lighting to the game's SDR image using a captured depth buffer, followed by photorealistic grading, the included LUTs, and RCAS sharpening. The 4.1 minor series adds Steam screenshot integration. Version 4.1.0 failed in-game on both Windows and Proton because it skipped games with an existing screenshot handler. Version 4.1.1 intercepts the game's screenshot callback and captures the final processed frame. The user confirmed that F12 screenshots and ETS2 photo-mode captures retain the plugin effects in 4.1.1. ATS and the remaining platform checks still need verification.
 
 ## Building on Windows
 
@@ -13,7 +13,7 @@ ctest --test-dir build -C Release --output-on-failure
 cmake --build build --config Release --target neuralfx_package
 ```
 
-The expected output is `build/Release/dxgi.dll` alongside the `build/Release/NeuralFX` folder. By default, the installation package is written to `dist/FSR-ets2-ats-4.1.1.zip`, using `project(... VERSION ...)` in CMake. Shaders are compiled at runtime during initialization to make testing easier. The DLL uses x64 MASM to preserve the arguments of exports forwarded to Windows DXGI.
+The expected output is `build/Release/dxgi.dll` alongside the `build/Release/NeuralFX` folder. By default, the installation package is written to `dist/FSR-ets2-ats-4.2.0.zip`, using `project(... VERSION ...)` in CMake. Shaders are compiled at runtime during initialization to make testing easier. The DLL uses x64 MASM to preserve the arguments of exports forwarded to Windows DXGI.
 
 Before installing, validate the exports on the same Windows system with `powershell -ExecutionPolicy Bypass -File tools/check-exports.ps1 build/Release/dxgi.dll`. If the script fails, the DLL is not ready for that system.
 

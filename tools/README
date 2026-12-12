@@ -7,6 +7,8 @@ Português
 3. Ajuste NeuralFX/neuralfx.ini conforme desejar.
 4. Consulte NeuralFX/logs/neuralfx.log para confirmar o carregamento.
 
+Para testar o modelo experimental de aparência, use appearance_strength=0.35 e neural_strength=0.0 no modo raytracing. Compare com appearance_strength=0.0. Os pesos são sintéticos. Verifique se aparece Neural appearance ready no log. O efeito pode atingir o HUD e apresentar rastros em movimento rápido.
+
 O pacote inclui LUTs para ETS2 e ATS, além de um segundo perfil para ETS2. Para usar o segundo perfil do ETS2, defina lut_path=luts/neuralfx-ets2-profile-2.cube no INI; para usar a LUT do ATS, defina lut_path=luts/neuralfx-ats.cube.
 O modo raytracing usa a imagem e a profundidade do jogo para reflexos e iluminação aproximados em espaço de tela. Ele não inclui objetos fora da tela. A LUT e o RCAS continuam ativos.
 As chaves rt_* do INI ajustam intensidade, alcance e projeção do raytracing e são recarregadas em até um segundo. Para calibrar rt_near_plane, rt_far_plane, rt_vertical_fov e rt_depth, use rt_debug=depth até a profundidade formar um gradiente suave e rt_debug=normals até o chão aparecer verde-claro; depois volte para rt_debug=off.
@@ -18,6 +20,8 @@ English
 2. Extract dxgi.dll and the NeuralFX folder to bin/win_x64, next to the game executable.
 3. Adjust NeuralFX/neuralfx.ini as desired.
 4. Check NeuralFX/logs/neuralfx.log to confirm that the plugin loaded.
+
+To test the experimental appearance model, use appearance_strength=0.35 and neural_strength=0.0 in raytracing mode. Compare with appearance_strength=0.0. The weights use synthetic training. Check the log for Neural appearance ready. The HUD and fast motion may show artifacts.
 
 The package includes LUTs for ETS2 and ATS, plus a second ETS2 profile. To use the second ETS2 profile, set lut_path=luts/neuralfx-ets2-profile-2.cube in the INI; to use the ATS LUT, set lut_path=luts/neuralfx-ats.cube.
 Raytracing mode uses the game's color and depth buffers for approximate screen-space reflections and lighting. It cannot include off-screen objects. LUT grading and RCAS remain active.

@@ -19,7 +19,9 @@ cbuffer ScreenSpaceParameters : register(b0) {
     uint depth_convention;
     uint debug_view;
     uint decode_input;
-    uint3 padding;
+    uint appearance_depth;
+    uint appearance_history;
+    uint padding;
 };
 
 struct PixelInput {

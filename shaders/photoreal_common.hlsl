@@ -27,7 +27,8 @@ cbuffer PhotorealParameters : register(b0) {
     uint has_neural;
     uint has_lut;
     float frame_index;
-    float3 padding;
+    float appearance_strength;
+    float2 padding;
 };
 
 struct PixelInput {

@@ -49,6 +49,7 @@ constexpr std::array photoreal_parameters{
     Parameter<PhotorealSettings>{"highlight_warmth", &PhotorealSettings::highlight_warmth, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"shadow_coolness", &PhotorealSettings::shadow_coolness, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"neural_strength", &PhotorealSettings::neural_strength, 0.0f, 1.0f},
+    Parameter<PhotorealSettings>{"appearance_strength", &PhotorealSettings::appearance_strength, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"black_level", &PhotorealSettings::black_level, 0.0f, 0.01f},
     Parameter<PhotorealSettings>{"lut_strength", &PhotorealSettings::lut_strength, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"grain_strength", &PhotorealSettings::grain_strength, 0.0f, 0.02f},

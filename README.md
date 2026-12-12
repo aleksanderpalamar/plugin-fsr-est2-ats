@@ -75,6 +75,29 @@ The pixel shader evaluates a small MLP with eight ReLU units on linear luminance
 
 Run `python tools/train_neural.py` with NumPy (tested with 2.3.5) to retrain and regenerate `shaders/neural_model.hlsl`. The script uses 50,000 synthetic blurred edges and lines for training and 10,000 independently generated examples for evaluation. The reported error measures prediction of the clipped correction on those examples. It does not measure game fidelity. The model has no temporal state, material recognition or game-specific training. It can also affect the HUD.
 
+## Experimental temporal appearance
+
+Use `appearance_strength=0.35` in `raytracing` or `photoreal` mode. The default is zero. Set `neural_strength=0` to isolate appearance from local sharpening. Keep other settings fixed and compare against `appearance_strength=0`. Check the log for `Neural appearance ready`. An external residual takes priority. Failure to create the optional pass leaves the original color pipeline running.
+
+The pixel shader estimates asphalt, vegetation, paint and metal scores from linear RGB and neighborhood contrast. Low scores represent background or unknown material. A conditional decoder predicts diffuse gain, specular light and signed microdetail using these scores, brightness, local contrast, vertical normal and a deterministic screen-space noise input. Without depth the vertical component is zero. The third network controls history blending after a 3×3 luminance search. It rejects large changes and drops history on depth availability transitions, configuration reloads, F10 disable, debug views and renderer reset. Two RGBA16F targets cost about 31.6 MiB at 1080p.
+
+The shipped weights approximate synthetic shading rules. They have no photographic training. Similar colors may be misclassified. The model cannot identify whole objects or recover hidden lighting. Screen-space texture may drift, fast motion can exceed the one-pixel search radius, and the HUD can be affected. Test traffic, night driving, wet roads and cuts between cameras. No game frame-rate or fidelity guarantees are available.
+
+### Training
+
+Run `python tools/train_appearance.py` with NumPy 2.3.5 to regenerate the embedded weights from 48,000 synthetic examples. Validation uses a separate seed and 10,000 samples. Check the exported shader with the Windows shader and screen-space tests. Rebuild the package after exporting.
+
+Use `python tools/train_appearance.py --dataset my-scenes` to replace classifier and decoder training with aligned reference frames. Put separate routes or sequences in `my-scenes/train` and `my-scenes/validation` as NPZ files. Each frame needs the following arrays at identical resolution.
+
+| Key | Format | Meaning |
+|---|---|---|
+| rgb | H × W × 3 float | Linear RGB before appearance in [0, 1] |
+| material | H × W signed integer | −1 ignore, 0 asphalt, 1 foliage, 2 paint, 3 metal, 4 other |
+| slope | H × W float | View normal Y in [−1, 1] |
+| targets | H × W × 3 float | Diffuse gain and specular light in [0, 1], signed microdetail in [−1, 1] before shader scaling |
+
+Ordinary screenshots alone lack these labels and lighting targets. Use aligned reference passes. The loader samples up to 4096 labeled pixels per frame. Temporal gate supervision stays synthetic. The reported lighting and detail errors are relative to predicting zero on the reference channels. They exclude final compositing and display transforms.
+
 ## Screen-space ray tracing
 
 The `raytracing` pass converts the captured depth to view-space distance, reconstructs positions and normals from neighboring pixels, and works in linear color. Reflections march a 3D ray projected onto the screen, refine the hit, and weight it with Schlick Fresnel; they apply only to upward-facing surfaces, fade near the screen border, and reflect sky pixels that an upward ray reaches. Ambient occlusion and one bounce of indirect light come from visible geometry within `rt_occlusion_radius`. Sampling uses per-pixel noise that stays fixed between frames, so the pattern does not flicker. The pass writes linear color to the `R16G16B16A16_FLOAT` intermediate target, and the photoreal pass reads it without decoding again.
@@ -163,6 +186,6 @@ Start with `mode=hook`, then try `copy`, `fullscreen`, and `rcas`. In each mode,
 
 BLOCKED: identifying scene color before the HUD and enabling EASU. Reason: the plugin currently uses the composed backbuffer for color. It captures a depth target for screen-space ray tracing but does not identify the game's internal scene color target. Required next investigation: classify RTVs and SRVs by usage sequence and format, and establish which resource contains the lower-resolution scene.
 
-The embedded spatial model runs independently of temporal FSR. Temporal neural appearance enhancement remains experimental work and would require a separately trained model and validated history handling.
+The embedded spatial model runs independently of temporal FSR. The optional appearance pass uses local history matching independently of the FSR path.
 
 References: [AMD FSR1](https://gpuopen.com/fidelityfx-superresolution/), [FSR1 source code](https://github.com/GPUOpen-Effects/FidelityFX-FSR), [FSR2 requirements](https://github.com/GPUOpen-Effects/FidelityFX-FSR2), [DXGI swapchain creation](https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgifactory-createswapchain).

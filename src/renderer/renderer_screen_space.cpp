@@ -10,11 +10,12 @@ void Renderer::render_processed() {
         return;
     }
     if (config_.raytracing.debug_view != TraceDebugView::Off) {
+        appearance_.invalidate();
         auto* pixel = resources_.needs_srgb_conversion() ? srgb_copy_pixel_.Get() : copy_pixel_.Get();
         draw(pixel, resources_.traced_input(), resources_.output());
         return;
     }
-    render_photoreal(resources_.traced_input(), ColorEncoding::Linear);
+    render_photoreal(resources_.traced_input(), ColorEncoding::Linear, depth.Get());
 }
 
 bool Renderer::render_screen_space(ID3D11ShaderResourceView* depth) {

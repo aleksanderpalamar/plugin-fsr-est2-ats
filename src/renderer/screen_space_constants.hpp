@@ -27,7 +27,9 @@ struct alignas(16) ScreenSpaceConstants {
     std::uint32_t depth_convention;
     std::uint32_t debug_view;
     std::uint32_t decode_input;
-    std::uint32_t padding[3];
+    std::uint32_t appearance_depth;
+    std::uint32_t appearance_history;
+    std::uint32_t padding;
 };
 
 static_assert(sizeof(ScreenSpaceConstants) == 80);
@@ -57,7 +59,7 @@ inline std::optional<ScreenSpaceConstants> make_screen_space_constants(
         static_cast<std::uint32_t>(settings.depth),
         static_cast<std::uint32_t>(settings.debug_view),
         static_cast<std::uint32_t>(input == ColorEncoding::Srgb),
-        {0, 0, 0}
+        0, 0, 0
     };
 }
 }

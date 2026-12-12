@@ -6,6 +6,9 @@ add_library(neuralfx_config STATIC src/config/config_parser.cpp src/config/live_
 target_compile_features(neuralfx_config PUBLIC cxx_std_20)
 target_include_directories(neuralfx_config PUBLIC src)
 enable_testing()
+add_executable(neuralfx_appearance_tests tests/appearance_tests.cpp)
+target_link_libraries(neuralfx_appearance_tests PRIVATE neuralfx_config)
+add_test(NAME neuralfx_appearance_tests COMMAND neuralfx_appearance_tests)
 add_executable(neuralfx_residual_tests tests/neural_residual_tests.cpp)
 target_compile_features(neuralfx_residual_tests PRIVATE cxx_std_20)
 add_test(NAME neuralfx_residual_tests COMMAND neuralfx_residual_tests)
@@ -88,6 +91,7 @@ add_library(dxgi SHARED
     src/screenshots/d3d11_readback.cpp
     src/renderer/renderer.cpp
     src/renderer/renderer_passes.cpp
+    src/renderer/appearance_pass.cpp
     src/renderer/renderer_screen_space.cpp
     src/renderer/screen_space_pass.cpp
     src/renderer/fullscreen_draw.cpp
@@ -180,6 +184,8 @@ add_test(NAME neuralfx_depth_hook_tests COMMAND neuralfx_depth_hook_tests)
 
 add_executable(neuralfx_screen_space_pass_tests
     tests/screen_space_pass_tests.cpp
+    tests/appearance_gpu_tests.cpp
+    src/renderer/appearance_pass.cpp
     src/renderer/screen_space_pass.cpp
     src/renderer/fullscreen_draw.cpp
     src/gpu/shader_compiler.cpp

@@ -18,6 +18,7 @@ struct PhotorealSettings {
     float highlight_warmth = 0.18f;
     float shadow_coolness = 0.08f;
     float neural_strength = 0.0f;
+    float appearance_strength = 0.0f;
     float black_level = 0.003f;
     float lut_strength = 0.0f;
     float grain_strength = 0.001f;

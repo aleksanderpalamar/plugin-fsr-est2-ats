@@ -39,6 +39,7 @@ void Renderer::poll_config() {
         module_directory() / L"NeuralFX" / L"neuralfx.ini", error);
     if (error || modified == config_write_) return;
     config_write_ = modified;
+    appearance_.invalidate();
     refresh_live_settings(config_, load_config());
     load_lut();
 }
@@ -54,6 +55,7 @@ FrameStatus Renderer::present(IDXGISwapChain* swapchain) {
     if (initialized_) poll_config();
     poll_hotkey();
     DepthCapture::instance().set_active(captures_depth(initialized_, config_));
+    if (!config_.enabled) appearance_.invalidate();
     if (!config_.enabled || config_.mode == TestMode::Hook) return FrameStatus::Original;
     if (!initialized_) return FrameStatus::Failed;
     profiler_.poll(context_.Get());
@@ -103,6 +105,7 @@ void Renderer::reset_unlocked() noexcept {
     copy_pixel_.Reset();
     vertex_.Reset();
     screen_space_.reset();
+    appearance_.reset();
     DepthCapture::instance().reset();
     context_.Reset();
     device_.Reset();

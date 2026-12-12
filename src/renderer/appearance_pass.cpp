@@ -43,8 +43,14 @@ ID3D11ShaderResourceView* AppearancePass::render(ID3D11Device* device,
         log("Neural appearance unavailable; continuing without it");
         return nullptr;
     }
+    auto source = frame.inputs[3] ? Feed::Present : Feed::Missing;
+    if (source != feed_) {
+        log(source == Feed::Present ? "NativeMotion engine input received"
+            : "NativeMotion unavailable; neural history bypassed");
+        feed_ = source;
+    }
     bool depth = frame.inputs[1] != nullptr;
-    bool reuse = valid_ && had_depth_ == depth;
+    bool reuse = valid_ && had_depth_ == depth && frame.inputs[3] && frame.sampler;
     parameters.appearance_depth = depth;
     parameters.appearance_history = reuse;
     context->UpdateSubresource(constants_.Get(), 0, nullptr, &parameters, 0, 0);
@@ -67,6 +73,7 @@ void AppearancePass::reset() noexcept {
     shader_.Reset();
     next_ = 0;
     valid_ = false;
+    feed_ = Feed::Unknown;
     failed_ = false;
 }
 }

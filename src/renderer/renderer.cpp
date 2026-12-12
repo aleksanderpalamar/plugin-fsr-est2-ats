@@ -1,3 +1,4 @@
+#include "renderer/engine_motion.hpp"
 #include "renderer/renderer.hpp"
 #include "renderer/context_state.hpp"
 #include "renderer/photoreal_constants.hpp"
@@ -52,6 +53,7 @@ FrameStatus Renderer::present(IDXGISwapChain* swapchain) {
         active_swapchain_ = swapchain;
     }
     if (!initialized_ && !failed_) ensure_initialized(swapchain);
+    engine_motion_ = consume_engine_motion(resources_.backbuffer());
     if (initialized_) poll_config();
     poll_hotkey();
     DepthCapture::instance().set_active(captures_depth(initialized_, config_));
@@ -105,6 +107,7 @@ void Renderer::reset_unlocked() noexcept {
     copy_pixel_.Reset();
     vertex_.Reset();
     screen_space_.reset();
+    engine_motion_.Reset();
     appearance_.reset();
     DepthCapture::instance().reset();
     context_.Reset();

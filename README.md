@@ -76,7 +76,13 @@ The material network estimates asphalt, foliage, paint and metal scores from loc
 
 The decoder predicts diffuse gain, specular light and texture. A conditional diffusion sampler uses three denoising evaluations on scalar microdetail, starting from deterministic spatial noise. Local detail recovery and appearance contribute to the same signed RGB correction before temporal blending. The final pass applies the combined correction once. An external residual supplied through the renderer API still takes priority.
 
-Motion estimation compares five luminance samples at offsets of four, two and one pixel. A learned gate controls history reuse and rejects large changes. Two RGBA16F targets occupy about 31.6 MiB at 1080p. Fast traffic, camera cuts, repeated patterns and the HUD may show incorrect matches. The estimator has no native per-object motion vectors from the engine. No game-specific or photographic weights are bundled. Synthetic validation cannot establish realism or frame time in either game.
+### Native motion diagnostic build
+
+The neural pass only reprojects history with an explicitly supplied velocity texture. The current ETS2 and ATS builds have no verified binding in this project. Expect `NativeMotion unavailable; neural history bypassed` on an unmodified game. The spatial neural models continue to run. Camera reprojection for FSR and its debug inset are independent.
+
+With TAA on and FSR off, the diagnostic build inventories pixel shader textures at the first draw of a suspected TAA resolve. It samples one frame in sixty while the scene tracker is idle and stops after three matches. Look for `NativeMotion` in `NeuralFX/logs/neuralfx.log`. The report includes slots, format numbers, debug names when present, dimensions, samples and bind flags. It does not read image pixels or upload anything. A resource name or format alone cannot establish direction, scale or independent object motion.
+
+An engine integration can call `submit_engine_motion(backbuffer, view)` from `src/renderer/engine_motion.hpp` immediately before each Present. The view must belong to the same D3D11 device, cover the output at mip zero in single-sample RG16F or RG32F and encode previous pixel minus current pixel, X right and Y down, excluding jitter. Supply camera and object motion together. Omit the submission on cuts. Each submission is consumed once. This is a NeuralFX interface, not an existing SCS SDK function.
 
 ### Training
 
@@ -183,6 +189,6 @@ Start with `mode=hook`, then try `copy`, `fullscreen`, and `rcas`. In each mode,
 
 BLOCKED: identifying scene color before the HUD and enabling EASU. Reason: the plugin currently uses the composed backbuffer for color. It captures a depth target for screen-space ray tracing but does not identify the game's internal scene color target. Required next investigation: classify RTVs and SRVs by usage sequence and format, and establish which resource contains the lower-resolution scene.
 
-The unified neural rendering pass estimates motion independently of temporal FSR.
+Native velocity binding is pending verification in both games.
 
 References: [AMD FSR1](https://gpuopen.com/fidelityfx-superresolution/), [FSR1 source code](https://github.com/GPUOpen-Effects/FidelityFX-FSR), [FSR2 requirements](https://github.com/GPUOpen-Effects/FidelityFX-FSR2), [DXGI swapchain creation](https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgifactory-createswapchain).

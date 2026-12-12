@@ -41,5 +41,5 @@ float4 AppearanceMain(PixelInput input) : SV_Target {
     float recovery = LocalResidual(light, neighbors.z, neighbors.w, neighbors.x, neighbors.y, 1.0);
     float3 residual = AppearanceResidual(pixel, rgb, light, neighbors) + recovery;
     residual = clamp(residual, -0.06, 0.10);
-    return float4(Stabilize(pixel, light, neighbors, residual), light);
+    return float4(Stabilize(pixel, light, residual), light);
 }

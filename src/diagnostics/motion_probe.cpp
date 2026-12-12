@@ -1,3 +1,4 @@
+#include "diagnostics/native_motion_probe.hpp"
 #include "diagnostics/motion_probe.hpp"
 #include "diagnostics/constant_dump.hpp"
 #include "diagnostics/motion_probe_format.hpp"
@@ -34,6 +35,7 @@ struct Probe {
     temporal::TemporalHistory history;
     ProbeJournal journal;
     ConstantDump dump;
+    NativeMotionProbe inventory;
     ResolveFramePass resolve_frame;
     CameraMotionPass motion;
     MotionOverlayPass overlay;
@@ -76,6 +78,8 @@ void toggle(Probe& state, const Swapchain& target) noexcept {
         temporal::scene_tracker().attach(&state.dump);
     else
         temporal::scene_tracker().detach(&state.dump);
+    if (state.enabled) temporal::scene_tracker().attach(&state.inventory);
+    else temporal::scene_tracker().detach(&state.inventory);
     temporal::scene_tracker().set_active(state.enabled);
     log(state.enabled ? "Motion probe enabled" : "Motion probe disabled");
 }

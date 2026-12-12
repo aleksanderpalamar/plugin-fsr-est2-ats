@@ -27,6 +27,8 @@ private:
     unsigned next_ = 0;
     bool valid_ = false;
     bool had_depth_ = false;
+    enum class Feed { Unknown, Missing, Present };
+    Feed feed_ = Feed::Unknown;
     bool failed_ = false;
 };
 }

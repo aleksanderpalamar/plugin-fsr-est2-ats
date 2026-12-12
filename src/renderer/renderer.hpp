@@ -51,6 +51,7 @@ private:
     GpuProfiler profiler_;
     ScreenSpacePass screen_space_;
     AppearancePass appearance_;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> engine_motion_;
     Microsoft::WRL::ComPtr<ID3D11Device> device_;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> context_;
     Microsoft::WRL::ComPtr<ID3D11VertexShader> vertex_;

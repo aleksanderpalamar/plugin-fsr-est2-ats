@@ -93,6 +93,7 @@ add_library(dxgi SHARED
     src/renderer/renderer.cpp
     src/renderer/renderer_passes.cpp
     src/renderer/appearance_pass.cpp
+    src/renderer/engine_motion.cpp
     src/renderer/renderer_screen_space.cpp
     src/renderer/screen_space_pass.cpp
     src/renderer/fullscreen_draw.cpp
@@ -187,6 +188,7 @@ add_executable(neuralfx_screen_space_pass_tests
     tests/screen_space_pass_tests.cpp
     tests/appearance_gpu_tests.cpp
     src/renderer/appearance_pass.cpp
+    src/renderer/engine_motion.cpp
     src/renderer/screen_space_pass.cpp
     src/renderer/fullscreen_draw.cpp
     src/gpu/shader_compiler.cpp

@@ -24,11 +24,13 @@ struct SceneSample {
     StageTimes times;
 };
 
+enum class TrackingMode { Full, BindingsOnly };
+
 class SceneTracker {
 public:
     void set_active(bool active) noexcept { active_.store(active, std::memory_order_release); }
     bool active() const noexcept { return active_.load(std::memory_order_acquire); }
-    void start_frame(ID3D11Texture2D* backbuffer) noexcept;
+    void start_frame(ID3D11Texture2D* backbuffer, TrackingMode mode = TrackingMode::Full) noexcept;
     void targets_bound(ID3D11DeviceContext* context) noexcept;
     DrawDecision draw(ID3D11DeviceContext* context) noexcept;
     SceneSample finish_frame(ID3D11DeviceContext* context) noexcept;
@@ -42,6 +44,7 @@ private:
     std::mutex mutex_;
     std::atomic_bool active_{false};
     bool recording_ = false;
+    TrackingMode mode_ = TrackingMode::Full;
     bool captured_ = false;
     bool resolved_ = false;
     std::int64_t capture_us_ = 0;

@@ -25,7 +25,7 @@ void draw_fullscreen(ID3D11DeviceContext* context, const FullscreenDraw& draw) n
     context->PSSetSamplers(0, 1, &sampler);
     context->PSSetConstantBuffers(0, 1, &constants);
     context->Draw(3, 0);
-    std::array<ID3D11ShaderResourceView*, 3> empty{};
+    std::array<ID3D11ShaderResourceView*, 4> empty{};
     context->PSSetShaderResources(0, static_cast<UINT>(empty.size()), empty.data());
 }
 }

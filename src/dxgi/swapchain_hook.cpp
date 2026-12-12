@@ -1,3 +1,4 @@
+#include "diagnostics/native_motion_probe.hpp"
 #include "upscale/upscale_runtime.hpp"
 #include "dxgi/swapchain_hook.hpp"
 #include "dxgi/context_hook.hpp"
@@ -64,6 +65,7 @@ HRESULT STDMETHODCALLTYPE on_present(IDXGISwapChain* swapchain, UINT interval, U
     static thread_local bool in_hook = false;
     if (in_hook || (flags & DXGI_PRESENT_TEST)) return original_present(swapchain, interval, flags);
     in_hook = true;
+    diagnostics::end_motion_inventory();
     for (const auto& line : diagnostics::trace_present_begin()) log(line);
     performance::perf_present(swapchain);
     set_plugin_present(true);
@@ -83,6 +85,7 @@ HRESULT STDMETHODCALLTYPE on_present(IDXGISwapChain* swapchain, UINT interval, U
     diagnostics::trace_present_end(swapchain);
     upscale::upscale_frame_end(swapchain);
     diagnostics::motion_probe_frame_end(swapchain);
+    diagnostics::begin_motion_inventory(swapchain);
     in_hook = false;
     return result;
 }

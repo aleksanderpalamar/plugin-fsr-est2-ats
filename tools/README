@@ -7,6 +7,8 @@ Português
 3. Ajuste NeuralFX/neuralfx.ini conforme desejar.
 4. Consulte NeuralFX/logs/neuralfx.log para confirmar o carregamento.
 
+Diagnóstico de movimento nativo. Ainda não foi identificado um buffer de velocidade do ETS2 ou ATS. Sem uma textura válida a rede usa apenas o quadro atual. Com TAA ligado e FSR desligado, entre na estrada e procure NativeMotion em NeuralFX/logs/neuralfx.log. A sondagem registra metadados locais de três passes candidatos.
+
 Esta versão experimental já vem com mode=raytracing e neural_strength=0.50. Esse único controle ajusta a renderização neural integrada. Para comparar, use neural_strength=0.0. Confira Neural appearance ready no log. Os pesos foram treinados com exemplos sintéticos. Pode haver artefatos no HUD e em movimento.
 
 O pacote inclui LUTs para ETS2 e ATS, além de um segundo perfil para ETS2. Para usar o segundo perfil do ETS2, defina lut_path=luts/neuralfx-ets2-profile-2.cube no INI; para usar a LUT do ATS, defina lut_path=luts/neuralfx-ats.cube.
@@ -20,6 +22,8 @@ English
 2. Extract dxgi.dll and the NeuralFX folder to bin/win_x64, next to the game executable.
 3. Adjust NeuralFX/neuralfx.ini as desired.
 4. Check NeuralFX/logs/neuralfx.log to confirm that the plugin loaded.
+
+Native motion diagnostics. No verified ETS2 or ATS velocity buffer is available. Without an engine submission, neural history stays off. Enable TAA, leave FSR off, drive and check NeuralFX/logs/neuralfx.log for NativeMotion entries.
 
 This preview ships with mode=raytracing and neural_strength=0.50. Use this single control for neural rendering. Set it to zero for comparison. Check the log for Neural appearance ready. Training used synthetic data. Motion and HUD artifacts may occur.
 

@@ -156,6 +156,7 @@ int main() {
     if (result == 0 && log.find("Motion resolve frame=") == std::string::npos) result = 39;
     if (result == 0 && log.find("phase=5 move_m=0.30") == std::string::npos) result = 40;
     if (result == 0 && log.find("Motion resolve rejected") != std::string::npos) result = 41;
+    if (result == 0 && log.find("NativeMotion TAA candidate frame=") == std::string::npos) result = 42;
     DestroyWindow(window);
     return result;
 }

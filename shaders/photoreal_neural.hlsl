@@ -1,3 +1,5 @@
+#include "neural_inference.hlsl"
+
 float3 ApplyNeural(float3 color, float2 uv) {
     if (has_neural == 0 || neural_strength <= 0.0) return color;
     float4 neural = neural_texture.SampleLevel(linear_sampler, uv, 0);

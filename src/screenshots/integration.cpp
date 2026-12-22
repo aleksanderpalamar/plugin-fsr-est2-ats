@@ -1,5 +1,6 @@
 #include "screenshots/integration.hpp"
 #include "screenshots/coordinator.hpp"
+#include "screenshots/game_screenshot_hook.hpp"
 #include "screenshots/screenshot_log.hpp"
 #include "screenshots/steam_loader.hpp"
 #include "screenshots/steam_interception.hpp"
@@ -23,6 +24,7 @@ public:
         loader_.poll();
         reader_.bind(swapchain);
         coordinator_.present(swapchain, frame, reader_);
+        hook_game_screenshots();
         update_selection();
     }
     void reset(IDXGISwapChain* swapchain) {
@@ -41,6 +43,16 @@ public:
     }
 
 private:
+    void hook_game_screenshots() {
+        if (game_hook_ || !transport_.available()) return;
+        auto* screenshots = loader_.functions().screenshots();
+        auto result = install_game_screenshot_hook(screenshots, coordinator_);
+        if (result == GameScreenshotHook::Unavailable) return;
+        game_hook_ = true;
+        log(result == GameScreenshotHook::Installed
+            ? "Steam screenshot: game screenshot key routed to the processed frame"
+            : "Steam screenshot: game screenshot key could not be routed");
+    }
     bool replaced(IDXGISwapChain* swapchain) {
         std::lock_guard lock(selection_mutex_);
         return selection_.presenting(swapchain);
@@ -58,6 +70,7 @@ private:
     ScreenshotLog observer_;
     ScreenshotCoordinator coordinator_{transport_, observer_};
     SwapchainScreenshotReader reader_;
+    bool game_hook_ = false;
 };
 
 Integration& integration() {

@@ -29,5 +29,8 @@ add_custom_target(neuralfx_screenshot_host_assets ALL
 add_dependencies(neuralfx_steam_screenshot_host neuralfx_screenshot_host_assets)
 add_test(NAME neuralfx_steam_screenshot_host COMMAND neuralfx_steam_screenshot_host)
 add_test(NAME neuralfx_steam_screenshot_host_late COMMAND neuralfx_steam_screenshot_host --late-handler)
+add_test(NAME neuralfx_steam_screenshot_host_game_write COMMAND neuralfx_steam_screenshot_host --game-write)
+add_test(NAME neuralfx_steam_screenshot_host_game_library COMMAND neuralfx_steam_screenshot_host --game-library)
 set_tests_properties(neuralfx_steam_screenshot_host neuralfx_steam_screenshot_host_late
+    neuralfx_steam_screenshot_host_game_write neuralfx_steam_screenshot_host_game_library
     PROPERTIES TIMEOUT 45 RESOURCE_LOCK screenshot_host)

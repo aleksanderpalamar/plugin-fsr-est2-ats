@@ -6,13 +6,14 @@
 #include <atomic>
 
 namespace neuralfx {
-class ScreenshotCoordinator final : public ScreenshotEvents {
+class ScreenshotCoordinator final : public ScreenshotEvents, public GameScreenshotClaims {
 public:
     ScreenshotCoordinator(ScreenshotTransport& transport, ScreenshotObserver& observer)
         : transport_(transport), observer_(observer) {}
     void present(const void* swapchain, FrameStatus frame, ScreenshotReader& reader) noexcept;
     bool reset(const void* swapchain) noexcept;
     void requested() noexcept override;
+    bool claim() noexcept override;
     void ready(std::uint32_t handle, int result) noexcept override;
 
 private:

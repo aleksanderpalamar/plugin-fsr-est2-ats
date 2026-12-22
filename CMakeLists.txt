@@ -88,6 +88,7 @@ add_library(dxgi SHARED
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
     src/screenshots/integration.cpp
+    src/screenshots/game_screenshot_hook.cpp
     src/screenshots/steam_loader.cpp
     src/screenshots/steam_imports.cpp
     src/screenshots/steam_interception.cpp

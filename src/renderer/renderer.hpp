@@ -10,6 +10,7 @@
 #include "renderer/camera_motion_source.hpp"
 #include "renderer/history_motion.hpp"
 #include "nr/session.hpp"
+#include "dataset/dataset_recorder.hpp"
 
 #include <d3d11.h>
 #include <dxgi.h>
@@ -44,6 +45,7 @@ private:
     bool render_screen_space(ID3D11ShaderResourceView* depth);
     ID3D11ShaderResourceView* history_motion();
     void report_history_motion(HistoryMotion source);
+    void record_dataset(ID3D11ShaderResourceView* depth);
     ColorEncoding input_encoding() const noexcept;
     void poll_hotkey() noexcept;
     void poll_config();
@@ -66,6 +68,7 @@ private:
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> engine_motion_;
     std::unique_ptr<CameraMotionSource> camera_motion_;
     std::optional<HistoryMotion> history_source_;
+    std::unique_ptr<dataset::Recorder> recorder_;
     Microsoft::WRL::ComPtr<ID3D11Device> device_;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> context_;
     Microsoft::WRL::ComPtr<ID3D11VertexShader> vertex_;

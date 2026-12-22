@@ -96,6 +96,7 @@ add_executable(neuralfx_scene_tracker_tests
     tests/scene_tracker_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
 )
@@ -136,6 +137,7 @@ add_executable(neuralfx_motion_probe_tests
     src/config/config.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp
@@ -153,6 +155,7 @@ add_executable(neuralfx_upscale_stage_tests
     tests/upscale_stage_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp
@@ -170,6 +173,7 @@ add_executable(neuralfx_upscale_stage_oversized_tests
     tests/upscale_stage_oversized_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp
@@ -201,6 +205,7 @@ add_executable(neuralfx_upscale_stage_auto_capture_tests
     tests/upscale_stage_auto_capture_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp
@@ -230,6 +235,7 @@ add_executable(neuralfx_scene_tracker_device_tests
     tests/scene_tracker_device_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
 )

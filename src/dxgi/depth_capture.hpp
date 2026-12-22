@@ -28,6 +28,8 @@ private:
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> view_;
     UINT width_ = 0;
     UINT height_ = 0;
+    UINT copy_width_ = 0;
+    UINT copy_height_ = 0;
     DXGI_FORMAT format_ = DXGI_FORMAT_UNKNOWN;
     bool ready_ = false;
     unsigned copies_ = 0;

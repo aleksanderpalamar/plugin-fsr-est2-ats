@@ -71,8 +71,17 @@ float2 ProjectUv(float3 position) {
     return float2(ndc.x * 0.5 + 0.5, 0.5 - ndc.y * 0.5);
 }
 
+int2 DepthTexel(int2 pixel) {
+    uint depth_width;
+    uint depth_height;
+    scene_depth.GetDimensions(depth_width, depth_height);
+    float2 depth_size = float2(depth_width, depth_height);
+    int2 texel = int2((float2(ClampPixel(pixel)) + 0.5) * depth_size * inverse_size);
+    return clamp(texel, int2(0, 0), int2(depth_size) - 1);
+}
+
 float DeviceDepthAt(int2 pixel) {
-    return scene_depth.Load(int3(ClampPixel(pixel), 0));
+    return scene_depth.Load(int3(DepthTexel(pixel), 0));
 }
 
 float3 ViewPositionAt(int2 pixel) {

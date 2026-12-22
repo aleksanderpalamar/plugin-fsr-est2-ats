@@ -1,10 +1,12 @@
 #include "dxgi/depth_capture.hpp"
+#include "dxgi/depth_size.hpp"
 #include "renderer/depth_format.hpp"
 #include "common/logger.hpp"
 
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <string>
 #include <string_view>
 
 namespace neuralfx {
@@ -44,7 +46,8 @@ void DepthCapture::reset() noexcept {
 
 bool DepthCapture::prepare(const D3D11_TEXTURE2D_DESC& source,
     DXGI_FORMAT texture_format, DXGI_FORMAT view_format) noexcept {
-    if (copy_ && format_ == source.Format) return true;
+    if (copy_ && format_ == source.Format && copy_width_ == source.Width && copy_height_ == source.Height)
+        return true;
     copy_.Reset();
     view_.Reset();
     D3D11_TEXTURE2D_DESC description = source;
@@ -65,7 +68,9 @@ bool DepthCapture::prepare(const D3D11_TEXTURE2D_DESC& source,
         return false;
     }
     format_ = source.Format;
-    log("Screen-space depth capture ready");
+    copy_width_ = source.Width;
+    copy_height_ = source.Height;
+    log("Screen-space depth capture ready: " + std::to_string(source.Width) + "x" + std::to_string(source.Height));
     return true;
 }
 
@@ -87,7 +92,7 @@ void DepthCapture::capture(ID3D11DeviceContext* context, ID3D11DepthStencilView*
     if (description.MipLevels != 1 || description.ArraySize != 1) return;
     if (description.SampleDesc.Count != 1) return;
     std::lock_guard lock(mutex_);
-    if (!device_ || description.Width != width_ || description.Height != height_) return;
+    if (!device_ || !accepts_depth_size({description.Width, description.Height}, {width_, height_})) return;
     Microsoft::WRL::ComPtr<ID3D11Device> owner;
     texture->GetDevice(&owner);
     if (owner.Get() != device_.Get()) return;

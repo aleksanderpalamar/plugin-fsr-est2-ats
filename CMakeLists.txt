@@ -14,6 +14,10 @@ add_executable(neuralfx_appearance_tests tests/appearance_tests.cpp)
 target_link_libraries(neuralfx_appearance_tests PRIVATE neuralfx_config)
 target_compile_definitions(neuralfx_appearance_tests PRIVATE NEURALFX_DEFAULT_INI="${CMAKE_CURRENT_SOURCE_DIR}/config/neuralfx.ini")
 add_test(NAME neuralfx_appearance_tests COMMAND neuralfx_appearance_tests)
+add_executable(neuralfx_depth_size_tests tests/depth_size_tests.cpp src/dxgi/depth_size.cpp)
+target_compile_features(neuralfx_depth_size_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_depth_size_tests PRIVATE src)
+add_test(NAME neuralfx_depth_size_tests COMMAND neuralfx_depth_size_tests)
 add_executable(neuralfx_residual_tests tests/neural_residual_tests.cpp)
 target_compile_features(neuralfx_residual_tests PRIVATE cxx_std_20)
 add_test(NAME neuralfx_residual_tests COMMAND neuralfx_residual_tests)
@@ -87,6 +91,7 @@ add_library(dxgi SHARED
     src/dxgi/swapchain_hook.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/screenshots/integration.cpp
     src/screenshots/steam_loader.cpp
     src/screenshots/steam_imports.cpp
@@ -179,6 +184,7 @@ add_executable(neuralfx_depth_hook_tests
     tests/depth_hook_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
 )
@@ -193,6 +199,7 @@ add_test(NAME neuralfx_depth_hook_tests COMMAND neuralfx_depth_hook_tests)
 add_executable(neuralfx_screen_space_pass_tests
     tests/screen_space_pass_tests.cpp
     tests/appearance_gpu_tests.cpp
+    tests/appearance_scaled_depth_tests.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
     src/renderer/screen_space_pass.cpp

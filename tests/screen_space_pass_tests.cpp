@@ -7,6 +7,7 @@
 using namespace neuralfx;
 using namespace neuralfx::testing;
 void appearance_cases(Fixture& fixture);
+void appearance_scaled_depth_cases(Fixture& fixture);
 
 namespace {
 constexpr Band near_ground{Surface::Ground, 3.0f, 5.0f};
@@ -124,7 +125,7 @@ int main() {
         std::cerr << "Screen-space pass initialization failed\n";
         return 2;
     }
-    constexpr std::array cases{appearance_cases, identity_cases, srgb_input_cases, background_cases,
+    constexpr std::array cases{appearance_cases, appearance_scaled_depth_cases, identity_cases, srgb_input_cases, background_cases,
         depth_view_cases, normals_view_cases, reflection_cases, occlusion_cases, bounce_cases};
     int failures = 0;
     for (auto test_case : cases) {

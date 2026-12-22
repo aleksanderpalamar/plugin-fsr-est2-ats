@@ -14,6 +14,11 @@ add_executable(neuralfx_appearance_tests tests/appearance_tests.cpp)
 target_link_libraries(neuralfx_appearance_tests PRIVATE neuralfx_config)
 target_compile_definitions(neuralfx_appearance_tests PRIVATE NEURALFX_DEFAULT_INI="${CMAKE_CURRENT_SOURCE_DIR}/config/neuralfx.ini")
 add_test(NAME neuralfx_appearance_tests COMMAND neuralfx_appearance_tests)
+add_executable(neuralfx_dataset_capture_tests tests/dataset_capture_tests.cpp src/dataset/dataset_file.cpp
+    src/dataset/dataset_schedule.cpp src/dataset/depth_resample.cpp)
+target_compile_features(neuralfx_dataset_capture_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_dataset_capture_tests PRIVATE src)
+add_test(NAME neuralfx_dataset_capture_tests COMMAND neuralfx_dataset_capture_tests)
 add_executable(neuralfx_residual_tests tests/neural_residual_tests.cpp)
 target_compile_features(neuralfx_residual_tests PRIVATE cxx_std_20)
 add_test(NAME neuralfx_residual_tests COMMAND neuralfx_residual_tests)
@@ -98,6 +103,11 @@ add_library(dxgi SHARED
     src/renderer/renderer_settings.cpp
     src/renderer/renderer_nr.cpp
     src/renderer/renderer_passes.cpp
+    src/renderer/renderer_dataset.cpp
+    src/dataset/dataset_file.cpp
+    src/dataset/dataset_schedule.cpp
+    src/dataset/dataset_recorder.cpp
+    src/dataset/depth_resample.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
     src/renderer/renderer_screen_space.cpp

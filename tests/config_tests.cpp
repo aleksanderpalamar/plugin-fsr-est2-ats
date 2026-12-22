@@ -54,5 +54,10 @@ int main() {
     if (sanitized.photoreal.highlight_start >= sanitized.photoreal.highlight_end) return 20;
     std::istringstream negative_black("black_level=-0.05\n");
     if (neuralfx::parse_config(negative_black).photoreal.black_level != 0.0f) return 24;
+    if (defaults.dataset_capture != neuralfx::DatasetCapture::Off) return 25;
+    std::istringstream capture("dataset_capture=on\n");
+    if (neuralfx::parse_config(capture).dataset_capture != neuralfx::DatasetCapture::On) return 26;
+    std::istringstream unknown_capture("dataset_capture=maybe\n");
+    if (neuralfx::parse_config(unknown_capture).dataset_capture != neuralfx::DatasetCapture::Off) return 27;
     return 0;
 }

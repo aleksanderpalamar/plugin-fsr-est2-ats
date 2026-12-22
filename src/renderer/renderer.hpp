@@ -8,11 +8,13 @@
 #include "renderer/screen_space_pass.hpp"
 #include "renderer/appearance_pass.hpp"
 #include "nr/session.hpp"
+#include "dataset/dataset_recorder.hpp"
 
 #include <d3d11.h>
 #include <dxgi.h>
 #include <chrono>
 #include <filesystem>
+#include <memory>
 #include <mutex>
 #include <wrl/client.h>
 
@@ -38,6 +40,7 @@ private:
     void render_photoreal(ID3D11ShaderResourceView* input, ColorEncoding encoding,
         ID3D11ShaderResourceView* depth = nullptr);
     bool render_screen_space(ID3D11ShaderResourceView* depth);
+    void record_dataset(ID3D11ShaderResourceView* depth);
     ColorEncoding input_encoding() const noexcept;
     void poll_hotkey() noexcept;
     void poll_config();
@@ -58,6 +61,7 @@ private:
     ScreenSpacePass screen_space_;
     AppearancePass appearance_;
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> engine_motion_;
+    std::unique_ptr<dataset::Recorder> recorder_;
     Microsoft::WRL::ComPtr<ID3D11Device> device_;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> context_;
     Microsoft::WRL::ComPtr<ID3D11VertexShader> vertex_;

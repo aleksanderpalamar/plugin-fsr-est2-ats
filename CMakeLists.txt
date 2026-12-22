@@ -193,6 +193,7 @@ add_test(NAME neuralfx_depth_hook_tests COMMAND neuralfx_depth_hook_tests)
 add_executable(neuralfx_screen_space_pass_tests
     tests/screen_space_pass_tests.cpp
     tests/appearance_gpu_tests.cpp
+    tests/sharpening_budget_gpu_tests.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
     src/renderer/screen_space_pass.cpp
@@ -203,7 +204,8 @@ add_executable(neuralfx_screen_space_pass_tests
 target_compile_features(neuralfx_screen_space_pass_tests PRIVATE cxx_std_20)
 target_compile_definitions(neuralfx_screen_space_pass_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_include_directories(neuralfx_screen_space_pass_tests PRIVATE src)
-target_link_libraries(neuralfx_screen_space_pass_tests PRIVATE d3d11 ${D3DCOMPILER_LIBRARY})
+target_link_libraries(neuralfx_screen_space_pass_tests PRIVATE neuralfx_config d3d11 ${D3DCOMPILER_LIBRARY})
+target_compile_definitions(neuralfx_screen_space_pass_tests PRIVATE NEURALFX_DEFAULT_INI="${CMAKE_CURRENT_SOURCE_DIR}/config/neuralfx.ini")
 add_test(NAME neuralfx_screen_space_pass_tests COMMAND neuralfx_screen_space_pass_tests)
 
 include(cmake/raytracing_review_tests.cmake)

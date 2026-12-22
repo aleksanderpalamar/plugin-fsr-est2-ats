@@ -21,7 +21,7 @@ int main() {
     if (neuralfx::parse_config(clamped).sharpness != 1.0f) return 5;
     if (defaults.photoreal.exposure_ev != 0.10f) return 6;
     if (defaults.photoreal.neural_strength != 0.0f) return 7;
-    if (defaults.photoreal.photoreal_sharpness != 0.30f) return 8;
+    if (defaults.photoreal.photoreal_sharpness != 0.15f || defaults.photoreal.clarity != 0.08f) return 8;
     auto disabled_optional = neuralfx::make_photoreal_constants(defaults, true, false, true, 2, 0.0f);
     if (disabled_optional.neural_source != neuralfx::NeuralSource::None || disabled_optional.has_lut != 0) return 21;
     std::istringstream photoreal("mode=photoreal\nexposure_ev=0.25\nlut_strength=1\n"

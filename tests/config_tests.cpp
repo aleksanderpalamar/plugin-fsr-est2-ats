@@ -54,5 +54,10 @@ int main() {
     if (sanitized.photoreal.highlight_start >= sanitized.photoreal.highlight_end) return 20;
     std::istringstream negative_black("black_level=-0.05\n");
     if (neuralfx::parse_config(negative_black).photoreal.black_level != 0.0f) return 24;
+    if (defaults.photoreal.natural_color != 1.0f) return 25;
+    std::istringstream natural("natural_color=0.3\n");
+    auto muted = neuralfx::parse_config(natural);
+    if (muted.photoreal.natural_color != 0.3f) return 26;
+    if (neuralfx::make_photoreal_constants(muted, true, false, false, 0, 0.0f).natural_color != 0.3f) return 27;
     return 0;
 }

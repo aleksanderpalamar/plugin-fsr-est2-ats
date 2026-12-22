@@ -55,7 +55,8 @@ constexpr std::array photoreal_parameters{
     Parameter<PhotorealSettings>{"photoreal_sharpness", &PhotorealSettings::photoreal_sharpness, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"tone_strength", &PhotorealSettings::tone_strength, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"highlight_start", &PhotorealSettings::highlight_start, 0.0f, 1.0f},
-    Parameter<PhotorealSettings>{"highlight_end", &PhotorealSettings::highlight_end, 0.0f, 1.0f}
+    Parameter<PhotorealSettings>{"highlight_end", &PhotorealSettings::highlight_end, 0.0f, 1.0f},
+    Parameter<PhotorealSettings>{"natural_color", &PhotorealSettings::natural_color, 0.0f, 1.0f}
 };
 
 constexpr std::array raytracing_parameters{

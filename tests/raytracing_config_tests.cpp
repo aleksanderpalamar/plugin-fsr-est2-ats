@@ -25,7 +25,8 @@ RaytracingSettings parse(const std::string& text) {
 void parsing_cases() {
     auto settings = parse("rt_reflection_strength=0.6\nrt_occlusion_strength=0.4\n"
         "rt_bounce_strength=0.2\nrt_occlusion_radius=2.5\nrt_thickness=0.75\n"
-        "rt_max_distance=400\nrt_near_plane=0.05\nrt_far_plane=8000\nrt_vertical_fov=70\n");
+        "rt_max_distance=400\nrt_near_plane=0.05\nrt_far_plane=8000\nrt_vertical_fov=70\n"
+        "rt_depth_floor=0.02\n");
     require(near(settings.reflection_strength, 0.6f), "reflection strength parsed");
     require(near(settings.occlusion_strength, 0.4f), "occlusion strength parsed");
     require(near(settings.bounce_strength, 0.2f), "bounce strength parsed");
@@ -35,6 +36,15 @@ void parsing_cases() {
     require(near(settings.near_plane, 0.05f), "near plane parsed");
     require(near(settings.far_plane, 8000.0f), "far plane parsed");
     require(near(settings.vertical_fov, 70.0f), "vertical field of view parsed");
+    require(near(settings.depth_floor, 0.02f), "depth floor parsed");
+}
+
+void ets2_projection_cases() {
+    auto settings = parse("");
+    require(settings.depth == DepthConvention::Reversed, "ETS2 depth is reversed by default");
+    require(near(settings.depth_floor, 0.01f), "ETS2 scene depth starts at 0.01");
+    require(near(settings.near_plane, 0.19f), "ETS2 depth scale");
+    require(near(settings.vertical_fov, 45.0f), "ETS2 vertical field of view");
 }
 
 void clamping_cases() {
@@ -47,12 +57,14 @@ void clamping_cases() {
     require(near(settings.thickness, RaytracingSettings{}.thickness), "invalid number ignored");
     auto inverted = parse("rt_near_plane=5\nrt_far_plane=1\n");
     require(inverted.far_plane > inverted.near_plane, "far plane kept beyond near plane");
+    require(near(parse("rt_depth_floor=0.9\n").depth_floor, 0.5f), "depth floor clamped");
+    require(near(parse("rt_depth_floor=-1\n").depth_floor, 0.0f), "depth floor stays positive");
 }
 
 void enum_cases() {
-    require(parse("").depth == DepthConvention::Standard, "standard depth by default");
+    require(parse("rt_depth=standard\n").depth == DepthConvention::Standard, "standard depth parsed");
     require(parse("rt_depth=reversed\n").depth == DepthConvention::Reversed, "reversed depth parsed");
-    require(parse("rt_depth=sideways\n").depth == DepthConvention::Standard, "unknown depth ignored");
+    require(parse("rt_depth=sideways\n").depth == DepthConvention::Reversed, "unknown depth ignored");
     require(parse("").debug_view == TraceDebugView::Off, "debug view off by default");
     require(parse("rt_debug=depth\n").debug_view == TraceDebugView::Depth, "depth view parsed");
     require(parse("rt_debug=normals\n").debug_view == TraceDebugView::Normals, "normals view parsed");
@@ -84,6 +96,7 @@ void live_refresh_cases() {
 int main() {
     try {
         parsing_cases();
+        ets2_projection_cases();
         clamping_cases();
         enum_cases();
         live_refresh_cases();

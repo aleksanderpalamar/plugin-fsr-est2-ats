@@ -67,7 +67,8 @@ constexpr std::array raytracing_parameters{
     Parameter<RaytracingSettings>{"rt_max_distance", &RaytracingSettings::max_distance, 1.0f, 10000.0f},
     Parameter<RaytracingSettings>{"rt_near_plane", &RaytracingSettings::near_plane, 0.001f, 10.0f},
     Parameter<RaytracingSettings>{"rt_far_plane", &RaytracingSettings::far_plane, 1.0f, 1000000.0f},
-    Parameter<RaytracingSettings>{"rt_vertical_fov", &RaytracingSettings::vertical_fov, 10.0f, 150.0f}
+    Parameter<RaytracingSettings>{"rt_vertical_fov", &RaytracingSettings::vertical_fov, 10.0f, 150.0f},
+    Parameter<RaytracingSettings>{"rt_depth_floor", &RaytracingSettings::depth_floor, 0.0f, 0.5f}
 };
 
 constexpr std::array depth_conventions{

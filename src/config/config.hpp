@@ -37,10 +37,11 @@ struct RaytracingSettings {
     float occlusion_radius = 1.5f;
     float thickness = 0.5f;
     float max_distance = 250.0f;
-    float near_plane = 0.1f;
+    float near_plane = 0.19f;
     float far_plane = 5000.0f;
-    float vertical_fov = 55.0f;
-    DepthConvention depth = DepthConvention::Standard;
+    float vertical_fov = 45.0f;
+    float depth_floor = 0.01f;
+    DepthConvention depth = DepthConvention::Reversed;
     TraceDebugView debug_view = TraceDebugView::Off;
 };
 

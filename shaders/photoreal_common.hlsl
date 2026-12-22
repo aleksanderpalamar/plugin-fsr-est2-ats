@@ -27,7 +27,8 @@ cbuffer PhotorealParameters : register(b0) {
     uint neural_source;
     uint has_lut;
     float frame_index;
-    float3 padding;
+    float photographic_tone;
+    float2 padding;
 };
 
 struct PixelInput {

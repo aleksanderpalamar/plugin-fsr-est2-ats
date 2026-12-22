@@ -25,6 +25,7 @@ struct PhotorealSettings {
     float tone_strength = 0.20f;
     float highlight_start = 0.45f;
     float highlight_end = 0.90f;
+    float photographic_tone = 1.0f;
 };
 
 enum class DepthConvention { Standard, Reversed };

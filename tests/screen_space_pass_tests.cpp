@@ -7,6 +7,13 @@
 using namespace neuralfx;
 using namespace neuralfx::testing;
 void appearance_cases(Fixture& fixture);
+void ets2_depth_cases(Fixture& fixture);
+void appearance_anchor_cases(Fixture& fixture);
+void photoreal_response_cases(Fixture& fixture);
+void sharpening_budget_cases(Fixture& fixture);
+void natural_color_cases(Fixture& fixture);
+void appearance_fresnel_cases(Fixture& fixture);
+void appearance_scaled_depth_cases(Fixture& fixture);
 void weather_condition_cases(Fixture& fixture);
 void weather_reflection_cases(Fixture& fixture);
 void weather_stability_cases(Fixture& fixture);
@@ -100,12 +107,28 @@ void occlusion_cases(Fixture& fixture) {
     auto scene = make_scene(width, height, Projection{});
     auto settings = settings_for(Projection{});
     settings.occlusion_strength = 1.0f;
+    settings.sky_fill = 0.0f;
     auto output = run(fixture, scene, constants_for(settings));
     float open = channel_gain(scene, output, near_ground, 1);
     float corner = channel_gain(scene, output, wall_base, 1);
     require_near(open, 0.0f, 0.005f, "open ground stays unoccluded");
     require_above(open - corner, 0.01f, "corner at the wall base is darker");
     require_above(-channel_gain(scene, output, wall, 1), 0.0f, "wall above the ground is occluded");
+}
+
+void sky_fill_cases(Fixture& fixture) {
+    auto scene = make_scene(width, height, Projection{});
+    auto settings = settings_for(Projection{});
+    settings.occlusion_strength = 1.0f;
+    auto dark = run(fixture, scene, constants_for(settings));
+    settings.sky_fill = 1.0f;
+    auto filled = run(fixture, scene, constants_for(settings));
+    float dark_green = channel_gain(scene, dark, wall_base, 1);
+    float filled_green = channel_gain(scene, filled, wall_base, 1);
+    require_above(filled_green - dark_green, 0.002f, "sky fill restores light lost to occlusion");
+    float cool = channel_gain(scene, filled, wall_base, 2) - channel_gain(scene, filled, wall_base, 0);
+    require_above(cool, 0.002f, "restored light takes the blue sky tint");
+    require_near(channel_gain(scene, filled, near_ground, 1), 0.0f, 0.005f, "open ground is unchanged");
 }
 
 void bounce_cases(Fixture& fixture) {
@@ -132,8 +155,8 @@ int main() {
         std::cerr << "Screen-space pass initialization failed\n";
         return 2;
     }
-    constexpr std::array cases{appearance_cases, identity_cases, srgb_input_cases, background_cases,
-        depth_view_cases, normals_view_cases, reflection_cases, occlusion_cases, bounce_cases,
+    constexpr std::array cases{appearance_cases, ets2_depth_cases, appearance_anchor_cases, photoreal_response_cases, sharpening_budget_cases, natural_color_cases, appearance_fresnel_cases, appearance_scaled_depth_cases, identity_cases, srgb_input_cases, background_cases,
+        depth_view_cases, normals_view_cases, reflection_cases, occlusion_cases, sky_fill_cases, bounce_cases,
         weather_condition_cases, weather_reflection_cases, weather_stability_cases, weather_wet_cases};
     int failures = 0;
     for (auto test_case : cases) {

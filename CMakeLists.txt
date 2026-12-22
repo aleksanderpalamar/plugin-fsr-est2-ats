@@ -14,6 +14,24 @@ add_executable(neuralfx_appearance_tests tests/appearance_tests.cpp)
 target_link_libraries(neuralfx_appearance_tests PRIVATE neuralfx_config)
 target_compile_definitions(neuralfx_appearance_tests PRIVATE NEURALFX_DEFAULT_INI="${CMAKE_CURRENT_SOURCE_DIR}/config/neuralfx.ini")
 add_test(NAME neuralfx_appearance_tests COMMAND neuralfx_appearance_tests)
+add_executable(neuralfx_history_motion_tests tests/history_motion_tests.cpp src/renderer/history_motion.cpp)
+target_link_libraries(neuralfx_history_motion_tests PRIVATE neuralfx_config)
+add_test(NAME neuralfx_history_motion_tests COMMAND neuralfx_history_motion_tests)
+add_executable(neuralfx_photographic_response_tests tests/photographic_response_tests.cpp)
+target_compile_features(neuralfx_photographic_response_tests PRIVATE cxx_std_20)
+add_test(NAME neuralfx_photographic_response_tests COMMAND neuralfx_photographic_response_tests)
+add_executable(neuralfx_natural_color_tests tests/natural_color_tests.cpp)
+target_compile_features(neuralfx_natural_color_tests PRIVATE cxx_std_20)
+add_test(NAME neuralfx_natural_color_tests COMMAND neuralfx_natural_color_tests)
+add_executable(neuralfx_dataset_capture_tests tests/dataset_capture_tests.cpp src/dataset/dataset_file.cpp
+    src/dataset/dataset_schedule.cpp src/dataset/depth_resample.cpp)
+target_compile_features(neuralfx_dataset_capture_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_dataset_capture_tests PRIVATE src)
+add_test(NAME neuralfx_dataset_capture_tests COMMAND neuralfx_dataset_capture_tests)
+add_executable(neuralfx_depth_size_tests tests/depth_size_tests.cpp src/dxgi/depth_size.cpp)
+target_compile_features(neuralfx_depth_size_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_depth_size_tests PRIVATE src)
+add_test(NAME neuralfx_depth_size_tests COMMAND neuralfx_depth_size_tests)
 add_executable(neuralfx_residual_tests tests/neural_residual_tests.cpp)
 target_compile_features(neuralfx_residual_tests PRIVATE cxx_std_20)
 add_test(NAME neuralfx_residual_tests COMMAND neuralfx_residual_tests)
@@ -95,8 +113,10 @@ add_library(dxgi SHARED
     src/dxgi/swapchain_hook.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/dxgi/depth_selection.cpp
     src/screenshots/integration.cpp
+    src/screenshots/game_screenshot_hook.cpp
     src/screenshots/steam_loader.cpp
     src/screenshots/steam_imports.cpp
     src/screenshots/steam_interception.cpp
@@ -107,6 +127,12 @@ add_library(dxgi SHARED
     src/renderer/renderer_settings.cpp
     src/renderer/renderer_nr.cpp
     src/renderer/renderer_passes.cpp
+    src/renderer/renderer_history.cpp
+    src/renderer/renderer_dataset.cpp
+    src/dataset/dataset_file.cpp
+    src/dataset/dataset_schedule.cpp
+    src/dataset/dataset_recorder.cpp
+    src/dataset/depth_resample.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
     src/renderer/renderer_screen_space.cpp
@@ -191,6 +217,7 @@ add_executable(neuralfx_depth_hook_tests
     tests/depth_hook_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
     src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
@@ -206,6 +233,13 @@ add_test(NAME neuralfx_depth_hook_tests COMMAND neuralfx_depth_hook_tests)
 add_executable(neuralfx_screen_space_pass_tests
     tests/screen_space_pass_tests.cpp
     tests/appearance_gpu_tests.cpp
+    tests/ets2_depth_tests.cpp
+    tests/appearance_anchor_tests.cpp
+    tests/photoreal_response_gpu_tests.cpp
+    tests/sharpening_budget_gpu_tests.cpp
+    tests/natural_color_gpu_tests.cpp
+    tests/appearance_fresnel_tests.cpp
+    tests/appearance_scaled_depth_tests.cpp
     tests/weather_gpu_tests.cpp
     tests/weather_wet_gpu_tests.cpp
     src/renderer/appearance_pass.cpp
@@ -221,7 +255,8 @@ add_executable(neuralfx_screen_space_pass_tests
 target_compile_features(neuralfx_screen_space_pass_tests PRIVATE cxx_std_20)
 target_compile_definitions(neuralfx_screen_space_pass_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
 target_include_directories(neuralfx_screen_space_pass_tests PRIVATE src)
-target_link_libraries(neuralfx_screen_space_pass_tests PRIVATE d3d11 ${D3DCOMPILER_LIBRARY})
+target_link_libraries(neuralfx_screen_space_pass_tests PRIVATE neuralfx_config d3d11 ${D3DCOMPILER_LIBRARY})
+target_compile_definitions(neuralfx_screen_space_pass_tests PRIVATE NEURALFX_DEFAULT_INI="${CMAKE_CURRENT_SOURCE_DIR}/config/neuralfx.ini")
 add_test(NAME neuralfx_screen_space_pass_tests COMMAND neuralfx_screen_space_pass_tests)
 
 include(cmake/raytracing_review_tests.cmake)

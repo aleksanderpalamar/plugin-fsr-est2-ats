@@ -55,6 +55,23 @@ class AppearanceTests(unittest.TestCase):
                 self.assertAlmostEqual(context[0, 1], -expected)
                 self.assertEqual(context[0, 3] != 0, distance == 1)
 
+    def test_frame_latent_follows_content(self):
+        import numpy as np
+        from appearance_dataset import frame_samples
+        rng = np.random.default_rng(5)
+        image = rng.uniform(0.1, 0.9, (6, 9))
+        frames = []
+        for offset in (0, 3):
+            rgb = np.zeros((6, 12, 3))
+            rgb[:, offset:offset + 9] = image[..., None]
+            material = np.full((6, 12), -1, dtype=int)
+            material[3, offset + 4] = 0
+            frames.append(dict(rgb=rgb, material=material, slope=np.zeros((6, 12)),
+                               targets=np.zeros((6, 12, 3))))
+        first, second = (frame_samples(frame)[2][0, 3] for frame in frames)
+        self.assertNotEqual(first, 0)
+        self.assertAlmostEqual(first, second)
+
     def test_conditional_denoising(self):
         import numpy as np
         from detail_diffusion import denoise

@@ -29,10 +29,9 @@ def frame_samples(frame, limit=4096, seed=37):
                             for dy, dx in [(1, 2), (1, 0), (2, 1), (0, 1)]])
     activity = np.minimum(abs(differences).sum(0), 1)
     detail = np.clip(differences.sum(0), -1, 1)
-    location = x.astype(np.float32) * np.float32(.06711056) + y.astype(np.float32) * np.float32(.00583715)
-    noise = (np.float32(52.9829189) * (location % 1)) % 1
+    ratio = np.clip(detail / np.maximum(activity, 1e-4), -1, 1)
     mask = np.clip((activity - .01) / .14, 0, 1)
-    latent = (noise * 2 - 1) * mask * mask * (3 - 2 * mask)
+    latent = ratio * mask * mask * (3 - 2 * mask)
     return (np.column_stack((rgb[y, x], activity)), np.eye(5)[material[y, x]],
             np.column_stack((center, detail, slope[y, x], latent)), targets[y, x])
 

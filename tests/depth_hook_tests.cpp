@@ -26,10 +26,11 @@ HRESULT create_device(const DXGI_SWAP_CHAIN_DESC& description,
     return create(D3D_DRIVER_TYPE_WARP);
 }
 
-HRESULT create_depth(ID3D11Device* device, ComPtr<ID3D11DepthStencilView>& view) {
+HRESULT create_depth(ID3D11Device* device, ComPtr<ID3D11DepthStencilView>& view,
+    UINT width, UINT height) {
     D3D11_TEXTURE2D_DESC description{};
-    description.Width = 32;
-    description.Height = 32;
+    description.Width = width;
+    description.Height = height;
     description.MipLevels = 1;
     description.ArraySize = 1;
     description.Format = DXGI_FORMAT_R24G8_TYPELESS;
@@ -70,7 +71,7 @@ int main() {
         return 2;
     }
     ComPtr<ID3D11DepthStencilView> depth;
-    if (FAILED(create_depth(device.Get(), depth))) return 3;
+    if (FAILED(create_depth(device.Get(), depth, 32, 32))) return 3;
     neuralfx::DepthCapture::instance().configure(device.Get(), 32, 32);
     neuralfx::DepthCapture::instance().set_active(true);
     neuralfx::hook_context(swapchain.Get());
@@ -109,6 +110,25 @@ int main() {
     ComPtr<ID3D11DepthStencilView> bound;
     context->OMGetRenderTargets(0, nullptr, &bound);
     if (bound) return 7;
+    neuralfx::DepthCapture::instance().set_active(true);
+    ComPtr<ID3D11DepthStencilView> scaled;
+    if (FAILED(create_depth(device.Get(), scaled, 64, 64))) return 11;
+    context->OMSetRenderTargets(0, nullptr, scaled.Get());
+    context->OMSetRenderTargets(0, nullptr, nullptr);
+    auto view = neuralfx::DepthCapture::instance().take_view();
+    if (!view) return 12;
+    ComPtr<ID3D11Resource> resource;
+    view->GetResource(&resource);
+    ComPtr<ID3D11Texture2D> texture;
+    if (!resource || FAILED(resource.As(&texture))) return 13;
+    D3D11_TEXTURE2D_DESC copied{};
+    texture->GetDesc(&copied);
+    if (copied.Width != 64 || copied.Height != 64) return 14;
+    ComPtr<ID3D11DepthStencilView> stretched;
+    if (FAILED(create_depth(device.Get(), stretched, 64, 32))) return 15;
+    context->OMSetRenderTargets(0, nullptr, stretched.Get());
+    context->OMSetRenderTargets(0, nullptr, nullptr);
+    if (neuralfx::DepthCapture::instance().take_view()) return 16;
     neuralfx::DepthCapture::instance().reset();
     DestroyWindow(window);
     return 0;

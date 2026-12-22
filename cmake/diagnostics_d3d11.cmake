@@ -10,6 +10,7 @@ add_executable(neuralfx_frame_trace_hook_tests
     tests/frame_trace_hook_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
 )

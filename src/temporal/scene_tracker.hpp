@@ -32,6 +32,7 @@ public:
     void targets_bound(ID3D11DeviceContext* context) noexcept;
     DrawDecision draw(ID3D11DeviceContext* context) noexcept;
     SceneSample finish_frame(ID3D11DeviceContext* context) noexcept;
+    std::optional<std::uint64_t> scene_depth() noexcept;
     void attach(PassListener* listener) noexcept;
     void detach(PassListener* listener) noexcept;
     void release_device_resources() noexcept;

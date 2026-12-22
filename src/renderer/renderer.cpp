@@ -4,6 +4,7 @@
 #include "renderer/photoreal_constants.hpp"
 #include "renderer/capture_policy.hpp"
 #include "dxgi/depth_capture.hpp"
+#include "temporal/scene_tracker.hpp"
 #include "common/logger.hpp"
 
 #include <windows.h>
@@ -123,8 +124,10 @@ void Renderer::ensure_initialized(IDXGISwapChain* swapchain) {
     HRESULT result = initialize(swapchain);
     failed_ = FAILED(result);
     initialized_ = !failed_;
-    if (initialized_ && backend_ == Backend::BuiltIn && config_.mode == TestMode::Raytracing)
+    if (initialized_ && backend_ == Backend::BuiltIn && config_.mode == TestMode::Raytracing) {
         DepthCapture::instance().configure(device_.Get(), resources_.width(), resources_.height());
+        DepthCapture::instance().set_scene_depth([] { return temporal::scene_tracker().scene_depth(); });
+    }
     if (failed_) log("Renderer initialization failed: " + std::to_string(static_cast<unsigned long>(result)));
 }
 

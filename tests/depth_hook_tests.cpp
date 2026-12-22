@@ -4,7 +4,9 @@
 #include <d3d11.h>
 #include <windows.h>
 #include <wrl/client.h>
+#include <cstdint>
 #include <cstdio>
+#include <optional>
 
 namespace {
 using Microsoft::WRL::ComPtr;
@@ -83,6 +85,18 @@ int main() {
     context->OMSetRenderTargets(0, nullptr, nullptr);
     if (!neuralfx::DepthCapture::instance().take_view()) return 9;
     if (neuralfx::DepthCapture::instance().copies_per_frame() != 2) return 10;
+    ComPtr<ID3D11DepthStencilView> puddles;
+    if (FAILED(create_depth(device.Get(), puddles))) return 11;
+    ComPtr<ID3D11Resource> world;
+    depth->GetResource(&world);
+    auto world_id = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(world.Get()));
+    neuralfx::DepthCapture::instance().set_scene_depth([world_id] { return std::optional<std::uint64_t>(world_id); });
+    context->OMSetRenderTargets(0, nullptr, depth.Get());
+    context->OMSetRenderTargets(0, nullptr, puddles.Get());
+    context->OMSetRenderTargets(0, nullptr, nullptr);
+    if (!neuralfx::DepthCapture::instance().take_view()) return 12;
+    if (neuralfx::DepthCapture::instance().copies_per_frame() != 1) return 13;
+    neuralfx::DepthCapture::instance().set_scene_depth({});
     context->OMSetRenderTargets(0, nullptr, depth.Get());
     context->OMSetRenderTargetsAndUnorderedAccessViews(
         D3D11_KEEP_RENDER_TARGETS_AND_DEPTH_STENCIL, nullptr, nullptr,

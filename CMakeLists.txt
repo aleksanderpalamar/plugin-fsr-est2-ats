@@ -60,6 +60,10 @@ add_executable(neuralfx_weather_log_tests tests/weather_log_tests.cpp src/render
 target_compile_features(neuralfx_weather_log_tests PRIVATE cxx_std_20)
 target_include_directories(neuralfx_weather_log_tests PRIVATE src)
 add_test(NAME neuralfx_weather_log_tests COMMAND neuralfx_weather_log_tests)
+add_executable(neuralfx_depth_selection_tests tests/depth_selection_tests.cpp src/dxgi/depth_selection.cpp)
+target_compile_features(neuralfx_depth_selection_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_depth_selection_tests PRIVATE src)
+add_test(NAME neuralfx_depth_selection_tests COMMAND neuralfx_depth_selection_tests)
 include(cmake/diagnostics_tests.cmake)
 include(cmake/temporal_tests.cmake)
 include(cmake/performance.cmake)
@@ -91,6 +95,7 @@ add_library(dxgi SHARED
     src/dxgi/swapchain_hook.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_selection.cpp
     src/screenshots/integration.cpp
     src/screenshots/steam_loader.cpp
     src/screenshots/steam_imports.cpp
@@ -186,6 +191,7 @@ add_executable(neuralfx_depth_hook_tests
     tests/depth_hook_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
 )

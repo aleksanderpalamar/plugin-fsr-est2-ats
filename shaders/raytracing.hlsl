@@ -14,12 +14,12 @@ struct SurfaceResponse {
     float roughness;
 };
 
-SurfaceResponse MaterialResponse(int2 pixel, float3 rgb) {
+SurfaceResponse MaterialResponse(int2 pixel, float3 rgb, float slope) {
     SurfaceResponse surface;
     surface.gain = 1.0;
     surface.roughness = unknown_roughness;
     if (neural_strength <= 0.0) return surface;
-    float4 scores = ClassifyMaterial(rgb, Brightness(rgb), Neighborhood(pixel));
+    float4 scores = ClassifyMaterial(rgb, Brightness(rgb), Neighborhood(pixel), slope);
     float2 response = float2(dot(scores, float4(0.12, 0.32, 0.04, -0.18)),
         dot(scores, float4(-0.12, -0.35, 0.32, 0.55)));
     float total = dot(scores, 1.0);
@@ -44,7 +44,7 @@ float4 TraceMain(PixelInput input) : SV_Target {
     if (skipped || !HasEffects()) return float4(color, original.a);
     float3 position = ViewPosition(PixelUv(pixel), view_depth);
     float3 normal = ViewNormal(pixel, position);
-    SurfaceResponse surface = MaterialResponse(pixel, color);
+    SurfaceResponse surface = MaterialResponse(pixel, color, normal.y);
     color = ApplyIndirect(color, pixel, position, normal, surface.gain.x);
     color = ApplyReflection(color, pixel, position, normal, surface.gain.y, surface.roughness);
     return float4(saturate(color), original.a);

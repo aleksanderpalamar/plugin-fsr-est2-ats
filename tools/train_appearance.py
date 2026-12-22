@@ -38,22 +38,53 @@ def shadow(luma):
     return 1 - t * t * (3 - 2 * t)
 
 
+def grazing(facing):
+    return (1 - facing) ** 5
+
+
 def fresnel(labels, facing):
     base = REFLECTANCE[labels]
-    return base + (1 - base) * (1 - facing) ** 5 * (labels < 4)
+    return base + (1 - base) * grazing(facing) * (labels < 4)
 
 
-def samples(seed, count):
-    rng = np.random.default_rng(seed)
-    labels = rng.integers(5, size=count)
+SLOPE_RANGE = np.array([[.6, 1.0], [-.4, .8], [-.5, .95], [-.5, .95], [0, 0]])
+PAINT_WHITE = .4
+DEPTHLESS = .2
+
+
+def palette_colors(rng, labels):
     palette = np.array([[.14, .14, .14], [.10, .32, .05], [.68, .07, .04],
                         [.53, .55, .58], [.41, .51, .83]])
-    color = palette[labels] * rng.uniform(.45, 1.3, (count, 1))
+    color = palette[labels] * rng.uniform(.45, 1.3, (len(labels), 1))
     paint = labels == 2
     color[paint] = rng.permuted(color[paint], axis=1)
-    rgb = np.clip(color + rng.normal(0, .025, color.shape), 0, 1)
+    white = paint & (rng.uniform(size=len(labels)) < PAINT_WHITE)
+    color[white] = np.array([.84, .85, .87]) * rng.uniform(.85, 1.1, (white.sum(), 1))
+    return np.clip(color + rng.normal(0, .025, color.shape), 0, 1)
+
+
+def neighbor_spread(rng, activity):
+    offsets = rng.normal(0, 1, (len(activity), 4))
+    offsets *= (activity / np.maximum(abs(offsets).sum(1), 1e-9))[:, None]
+    return np.clip(offsets.max(1), 0, 1), np.clip(-offsets.min(1), 0, 1)
+
+
+def classifier_features(rng, labels, rgb, activity):
+    low, high = SLOPE_RANGE[labels].T
+    slope = rng.uniform(low, high)
+    slope[rng.uniform(size=len(labels)) < DEPTHLESS] = 0
+    dark, bright = neighbor_spread(rng, activity)
+    chroma = rgb.max(1) - rgb.min(1)
+    return np.column_stack((rgb, activity, slope, chroma, dark, bright))
+
+
+def samples(seed, count, classes=5):
+    rng = np.random.default_rng(seed)
+    labels = rng.integers(classes, size=count) if np.isscalar(classes) else rng.choice(classes, size=count)
+    rgb = palette_colors(rng, labels)
     activity = np.array([.23, .52, .11, .26, .035])[labels]
-    activity = np.clip(activity * rng.uniform(.25, 1.75, count), 0, 1)
+    smooth = np.array([.25, .25, .05, .05, .25])[labels]
+    activity = np.clip(activity * rng.uniform(smooth, 1.75), 0, 1)
     luma = rgb @ [.2126, .7152, .0722]
     detail = rng.uniform(-1, 1, count) * activity
     slope = rng.uniform(-1, 1, count)
@@ -63,9 +94,15 @@ def samples(seed, count):
     texture = np.array([.55, .68, .16, .24, 0])[labels] * detail
     changes = rng.uniform(0, 1, (count, 2))
     history = .8 * np.exp(-5 * (changes ** 2).sum(axis=1, keepdims=True))
-    return (np.column_stack((rgb, activity)), np.eye(5)[labels],
-            np.column_stack((luma, detail, slope, facing)),
+    return (classifier_features(rng, labels, rgb, activity), np.eye(5)[labels],
+            np.column_stack((luma, detail, slope, grazing(facing))),
             np.column_stack((diffuse, specular, texture)), changes, history)
+
+
+def classifier_data(frames, seed=67):
+    x, labels = frames[0], frames[1]
+    synthetic, synthetic_labels, *_ = samples(seed, max(len(x) // 4, 4000), classes=[2, 3])
+    return np.concatenate((x, synthetic)), np.concatenate((labels, synthetic_labels))
 
 
 def condition(model, x, context):
@@ -75,36 +112,40 @@ def condition(model, x, context):
 
 def train(frames=None):
     x, labels, context, targets, changes, history = samples(61, 48000)
-    if frames is not None:
-        x, labels, context, targets = frames
-    classifier = fit(x, labels, 16, 11)
+    classifier_x, classifier_labels = classifier_data(frames) if frames is not None else (x, labels)
+    classifier = fit(classifier_x, classifier_labels, 16, 11)
     decoder = fit(condition(classifier, x, context), targets, 24, 12)
     gate = fit(changes, history, 8, 13)
     return classifier, decoder, gate
 
 
+def classification(classifier, x, labels):
+    scores = np.clip(predict(classifier, x), 0, 1)[:, :4]
+    classes = np.where(scores.max(1) >= .45, scores.argmax(1), 4)
+    return float((classes == labels.argmax(1)).mean())
+
+
 def evaluate(models, seed, frames=None):
     classifier, decoder, gate = models
     x, labels, context, targets, changes, history = samples(seed, 10000)
-    if frames is not None:
-        x, labels, context, targets = frames
-    data = condition(classifier, x, context)
-    output = predict(decoder, data)
+    output = predict(decoder, condition(classifier, x, context))
     ratio = abs(output - targets).mean(0) / np.maximum(abs(targets).mean(0), 1e-8)
-    scores = data[:, :4]
-    classes = np.where(scores.max(1) >= .45, scores.argmax(1), 4)
     truth = labels.argmax(1)
     glossy = (truth == 2) | (truth == 3)
-    grazing = output[glossy & (context[:, 3] < .2), 1].mean()
-    facing = max(output[glossy & (context[:, 3] > .8), 1].mean(), 1e-6)
+    at_grazing = output[glossy & (context[:, 3] > .8 ** 5), 1].mean()
+    at_facing = max(output[glossy & (context[:, 3] < .2 ** 5), 1].mean(), 1e-6)
+    target_gain = targets[glossy & (context[:, 3] > .8 ** 5), 1].mean() / targets[glossy & (context[:, 3] < .2 ** 5), 1].mean()
     ground = (truth <= 1)
-    return dict(classification=float((classes == truth).mean()),
-                lighting_error_ratio=float(max(ratio[:2])), detail_error_ratio=float(ratio[2]),
-                history_error=float(abs(predict(gate, changes) - history).mean()),
-                fresnel_gain=float(grazing / facing),
-                lit_fill=float(abs(output[context[:, 0] > .5, 0]).mean()),
-                shadow_fill=float(output[ground & (context[:, 0] < .03), 0].mean()),
-                texture_mean=float(output[:, 2].mean()))
+    scores = dict(classification=classification(classifier, x, labels),
+                  lighting_error_ratio=float(max(ratio[:2])), detail_error_ratio=float(ratio[2]),
+                  history_error=float(abs(predict(gate, changes) - history).mean()),
+                  fresnel_gain=float(at_grazing / at_facing), target_fresnel_gain=float(target_gain),
+                  lit_fill=float(abs(output[context[:, 0] > .5, 0]).mean()),
+                  shadow_fill=float(output[ground & (context[:, 0] < .03), 0].mean()),
+                  texture_mean=float(output[:, 2].mean()))
+    if frames is not None:
+        scores["real_classification"] = classification(classifier, frames[0], frames[1])
+    return scores
 
 
 def vector(values):

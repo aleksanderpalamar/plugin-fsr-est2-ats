@@ -1,4 +1,5 @@
 #include "screenshots/steam_transport.hpp"
+#include "screenshots/plugin_screenshot_write.hpp"
 
 namespace neuralfx {
 void* SteamScreenshotTransport::current_interface() noexcept {
@@ -115,6 +116,7 @@ std::uint32_t SteamScreenshotTransport::write(const RgbImage& image) noexcept {
     auto size = screenshot_rgb_size(static_cast<std::uint32_t>(image.width),
         static_cast<std::uint32_t>(image.height));
     if (!size || image.pixels.size() != *size) return 0;
+    PluginScreenshotWrite plugin;
     return api_.write(owned_, const_cast<std::uint8_t*>(image.pixels.data()),
         *size, image.width, image.height);
 }

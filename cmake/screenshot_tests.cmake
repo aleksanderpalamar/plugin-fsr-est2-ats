@@ -1,7 +1,8 @@
 add_library(neuralfx_screenshots STATIC
     src/screenshots/rgb_image.cpp src/screenshots/coordinator.cpp
     src/screenshots/steam_transport.cpp src/screenshots/swapchain_selection.cpp
-    src/screenshots/steam_callback_relay.cpp src/screenshots/steam_callback_relays.cpp)
+    src/screenshots/steam_callback_relay.cpp src/screenshots/steam_callback_relays.cpp
+    src/screenshots/plugin_screenshot_write.cpp)
 target_compile_features(neuralfx_screenshots PUBLIC cxx_std_20)
 target_include_directories(neuralfx_screenshots PUBLIC src)
 

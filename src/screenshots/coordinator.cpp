@@ -87,10 +87,15 @@ void ScreenshotCoordinator::restore_requests(std::uint32_t count) noexcept {
 }
 
 void ScreenshotCoordinator::requested() noexcept {
+    claim();
+}
+
+bool ScreenshotCoordinator::claim() noexcept {
     auto current = requests_.load();
     while ((current & accepting) && (current & count_mask) < 32) {
-        if (requests_.compare_exchange_weak(current, current + 1)) return;
+        if (requests_.compare_exchange_weak(current, current + 1)) return true;
     }
+    return false;
 }
 
 bool ScreenshotCoordinator::take_request() noexcept {

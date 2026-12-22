@@ -155,5 +155,16 @@ int main() {
     recreated.coordinator.present(&recreated.secondary, FrameStatus::Processed, recreated.reader);
     recreated.frame();
     if (recreated.transport.writes != 1) return 20;
+    Fixture game;
+    if (game.coordinator.claim()) return 21;
+    game.frame();
+    if (!game.coordinator.claim()) return 22;
+    game.frame();
+    if (game.transport.writes != 1) return 23;
+    if (game.observer.events.back() != ScreenshotEvent::Submitted) return 24;
+    Fixture refused;
+    refused.transport.activation = ScreenshotActivation::Conflict;
+    refused.frame();
+    if (refused.coordinator.claim()) return 25;
     return 0;
 }

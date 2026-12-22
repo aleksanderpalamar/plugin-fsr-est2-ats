@@ -1,6 +1,7 @@
 #include "renderer/screen_space_pass.hpp"
 #include "renderer/fullscreen_draw.hpp"
 #include "gpu/shader_compiler.hpp"
+#include "common/logger.hpp"
 
 namespace neuralfx {
 HRESULT ScreenSpacePass::initialize(ID3D11Device* device,
@@ -16,18 +17,38 @@ HRESULT ScreenSpacePass::initialize(ID3D11Device* device,
     description.ByteWidth = sizeof(ScreenSpaceConstants);
     description.Usage = D3D11_USAGE_DEFAULT;
     description.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
-    return device->CreateBuffer(&description, nullptr, &constants_);
+    result = device->CreateBuffer(&description, nullptr, &constants_);
+    if (FAILED(result)) return result;
+    if (FAILED(weather_.initialize(device, shader_directory)))
+        log("Weather recognition unavailable; lighting uses neutral weather");
+    return S_OK;
+}
+
+ID3D11ShaderResourceView* ScreenSpacePass::recognize_weather(ID3D11DeviceContext* context,
+    const ScreenSpaceTargets& targets) noexcept {
+    if (targets.weather) return targets.weather;
+    auto state = weather_.render(context, {vertex_.Get(), targets.color, targets.depth, constants_.Get()});
+    if (auto condition = readback_.observe(context, state.texture)) {
+        try {
+            if (auto line = weather_log_.observe(*condition)) log(*line);
+        } catch (...) {
+        }
+    }
+    return state.view;
 }
 
 void ScreenSpacePass::render(ID3D11DeviceContext* context, const ScreenSpaceTargets& targets,
     const ScreenSpaceConstants& constants) noexcept {
     if (!context || !pixel_ || !constants_) return;
     context->UpdateSubresource(constants_.Get(), 0, nullptr, &constants, 0, 0);
-    draw_fullscreen(context, {vertex_.Get(), pixel_.Get(), {targets.color, targets.depth, nullptr},
+    auto* weather = recognize_weather(context, targets);
+    draw_fullscreen(context, {vertex_.Get(), pixel_.Get(), {targets.color, targets.depth, weather},
         targets.output, constants_.Get(), nullptr, targets.width, targets.height});
 }
 
 void ScreenSpacePass::reset() noexcept {
+    weather_.reset();
+    readback_.reset();
     constants_.Reset();
     pixel_.Reset();
     vertex_.Reset();

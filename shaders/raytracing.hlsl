@@ -6,12 +6,27 @@
 
 #include "material_features.hlsl"
 
-float2 MaterialResponse(int2 pixel, float3 rgb) {
-    if (neural_strength <= 0.0) return float2(1, 1);
+static const float4 material_roughness = float4(0.9, 0.8, 0.25, 0.15);
+static const float unknown_roughness = 0.7;
+
+struct SurfaceResponse {
+    float2 gain;
+    float roughness;
+};
+
+SurfaceResponse MaterialResponse(int2 pixel, float3 rgb) {
+    SurfaceResponse surface;
+    surface.gain = 1.0;
+    surface.roughness = unknown_roughness;
+    if (neural_strength <= 0.0) return surface;
     float4 scores = ClassifyMaterial(rgb, Brightness(rgb), Neighborhood(pixel));
     float2 response = float2(dot(scores, float4(0.12, 0.32, 0.04, -0.18)),
         dot(scores, float4(-0.12, -0.35, 0.32, 0.55)));
-    return 1.0 + neural_strength * clamp(response, -0.4, 0.6);
+    float total = dot(scores, 1.0);
+    surface.gain = 1.0 + neural_strength * clamp(response, -0.4, 0.6);
+    surface.roughness = dot(scores, material_roughness) / max(total, 1.0)
+        + (1.0 - saturate(total)) * unknown_roughness;
+    return surface;
 }
 
 bool HasEffects() {
@@ -29,8 +44,8 @@ float4 TraceMain(PixelInput input) : SV_Target {
     if (skipped || !HasEffects()) return float4(color, original.a);
     float3 position = ViewPosition(PixelUv(pixel), view_depth);
     float3 normal = ViewNormal(pixel, position);
-    float2 response = MaterialResponse(pixel, color);
-    color = ApplyOcclusion(color, pixel, position, normal, response.x);
-    color = ApplyReflection(color, pixel, position, normal, response.y);
+    SurfaceResponse surface = MaterialResponse(pixel, color);
+    color = ApplyIndirect(color, pixel, position, normal, surface.gain.x);
+    color = ApplyReflection(color, pixel, position, normal, surface.gain.y, surface.roughness);
     return float4(saturate(color), original.a);
 }

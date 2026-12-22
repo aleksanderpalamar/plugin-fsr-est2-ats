@@ -6,6 +6,7 @@ static const float minimum_march_pixels = 2.0;
 struct Reflection {
     float3 color;
     float weight;
+    float2 uv;
 };
 
 struct ScreenRay {
@@ -19,6 +20,7 @@ Reflection NoReflection() {
     Reflection result;
     result.color = 0.0;
     result.weight = 0.0;
+    result.uv = 0.0;
     return result;
 }
 
@@ -80,6 +82,7 @@ Reflection ReflectionHit(ScreenRay ray, float t, float weight) {
     float2 border = min(uv, 1.0 - uv);
     Reflection result;
     result.color = SceneColorAt(UvPixel(uv));
+    result.uv = uv;
     result.weight = weight * saturate(min(border.x, border.y) * 10.0) * saturate(1.0 - t * t);
     return result;
 }
@@ -120,8 +123,23 @@ Reflection TraceReflection(int2 pixel, float3 position, float3 normal) {
         InterleavedGradientNoise(float2(pixel)), direction.y > 0.0);
 }
 
-float3 ApplyReflection(float3 color, int2 pixel, float3 position, float3 normal, float gain) {
-    if (reflection_strength <= 0.0) return color;
+#include "raytracing_glint.hlsl"
+#include "raytracing_wet.hlsl"
+
+static const float mirror_roughness = 0.75;
+
+float3 ApplyMirror(float3 color, int2 pixel, float3 position, float3 normal, float gain, float roughness) {
+    float smoothness = saturate((mirror_roughness - roughness) / 0.5);
+    float weather = WeatherMix(float4(1.0, 0.8, 1.0, 0.6), 1.0);
+    float strength = reflection_strength * gain * smoothness * smoothness * weather;
+    if (strength <= 0.0) return color;
     Reflection reflection = TraceReflection(pixel, position, normal);
-    return lerp(color, reflection.color, saturate(reflection_strength * reflection.weight * gain));
+    return lerp(color, reflection.color, saturate(strength * reflection.weight));
+}
+
+float3 ApplyReflection(float3 color, int2 pixel, float3 position, float3 normal, float gain, float roughness) {
+    if (reflection_strength <= 0.0) return color;
+    color = ApplyMirror(color, pixel, position, normal, gain, roughness);
+    color = ApplyWet(color, pixel, position, normal, roughness);
+    return ApplyGlint(color, pixel, position, normal, roughness);
 }

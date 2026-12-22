@@ -56,6 +56,10 @@ add_test(NAME neuralfx_raytracing_scene_tests COMMAND neuralfx_raytracing_scene_
 add_executable(neuralfx_raytracing_gpu_data_tests tests/raytracing_gpu_data_tests.cpp)
 target_link_libraries(neuralfx_raytracing_gpu_data_tests PRIVATE neuralfx_raytracing)
 add_test(NAME neuralfx_raytracing_gpu_data_tests COMMAND neuralfx_raytracing_gpu_data_tests)
+add_executable(neuralfx_weather_log_tests tests/weather_log_tests.cpp src/renderer/weather_log.cpp)
+target_compile_features(neuralfx_weather_log_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_weather_log_tests PRIVATE src)
+add_test(NAME neuralfx_weather_log_tests COMMAND neuralfx_weather_log_tests)
 include(cmake/diagnostics_tests.cmake)
 include(cmake/temporal_tests.cmake)
 include(cmake/performance.cmake)
@@ -102,6 +106,9 @@ add_library(dxgi SHARED
     src/renderer/engine_motion.cpp
     src/renderer/renderer_screen_space.cpp
     src/renderer/screen_space_pass.cpp
+    src/renderer/weather_pass.cpp
+    src/renderer/weather_readback.cpp
+    src/renderer/weather_log.cpp
     src/renderer/fullscreen_draw.cpp
     src/gpu/shader_compiler.cpp
     src/renderer/resource_manager.cpp
@@ -193,9 +200,14 @@ add_test(NAME neuralfx_depth_hook_tests COMMAND neuralfx_depth_hook_tests)
 add_executable(neuralfx_screen_space_pass_tests
     tests/screen_space_pass_tests.cpp
     tests/appearance_gpu_tests.cpp
+    tests/weather_gpu_tests.cpp
+    tests/weather_wet_gpu_tests.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
     src/renderer/screen_space_pass.cpp
+    src/renderer/weather_pass.cpp
+    src/renderer/weather_readback.cpp
+    src/renderer/weather_log.cpp
     src/renderer/fullscreen_draw.cpp
     src/gpu/shader_compiler.cpp
     src/common/logger.cpp

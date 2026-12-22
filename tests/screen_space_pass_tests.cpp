@@ -7,6 +7,10 @@
 using namespace neuralfx;
 using namespace neuralfx::testing;
 void appearance_cases(Fixture& fixture);
+void weather_condition_cases(Fixture& fixture);
+void weather_reflection_cases(Fixture& fixture);
+void weather_stability_cases(Fixture& fixture);
+void weather_wet_cases(Fixture& fixture);
 
 namespace {
 constexpr Band near_ground{Surface::Ground, 3.0f, 5.0f};
@@ -81,11 +85,15 @@ void normals_view_cases(Fixture& fixture) {
 
 void reflection_cases(Fixture& fixture) {
     auto scene = make_scene(width, height, Projection{});
+    for (size_t index = 0; index < scene.color.size(); ++index)
+        if (scene.surfaces[index] == Surface::Ground) scene.color[index] = {0.04f, 0.07f, 0.68f, 1.0f};
     auto settings = settings_for(Projection{});
     settings.reflection_strength = 1.0f;
-    auto output = run(fixture, scene, constants_for(settings));
-    require_above(channel_gain(scene, output, ground_before_wall, 0), 0.05f,
-        "ground in front of the wall reflects the wall");
+    auto constants = constants_for(settings);
+    constants.neural_strength = 1.0f;
+    auto output = run(fixture, scene, constants);
+    require_above(channel_gain(scene, output, ground_before_wall, 0), 0.03f,
+        "painted ground in front of the wall reflects the wall");
 }
 
 void occlusion_cases(Fixture& fixture) {
@@ -125,7 +133,8 @@ int main() {
         return 2;
     }
     constexpr std::array cases{appearance_cases, identity_cases, srgb_input_cases, background_cases,
-        depth_view_cases, normals_view_cases, reflection_cases, occlusion_cases, bounce_cases};
+        depth_view_cases, normals_view_cases, reflection_cases, occlusion_cases, bounce_cases,
+        weather_condition_cases, weather_reflection_cases, weather_stability_cases, weather_wet_cases};
     int failures = 0;
     for (auto test_case : cases) {
         try {

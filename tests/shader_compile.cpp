@@ -32,5 +32,7 @@ int main() {
     if (!compile(directory / L"scene_tracer.hlsl", "TraceSceneMain", "cs_5_0")) return 8;
     if (!compile(fullscreen, "SrgbCopyMain", "ps_5_0")) return 9;
     if (!compile(directory / L"appearance.hlsl", "AppearanceMain", "ps_5_0")) return 10;
+    if (!compile(directory / L"weather.hlsl", "WeatherCellsMain", "ps_5_0")) return 11;
+    if (!compile(directory / L"weather.hlsl", "WeatherStateMain", "ps_5_0")) return 12;
     return 0;
 }

@@ -76,6 +76,14 @@ std::optional<std::vector<float>> read_resolve(Device& gpu, ID3D11Buffer* resolv
     return copied;
 }
 
+int peek(const Targets& targets) {
+    auto& tracker = temporal::scene_tracker();
+    auto inputs = tracker.peek();
+    if (!inputs) return 70;
+    if (inputs->depth.Get() != targets.depth.Get() || !inputs->resolve) return 71;
+    return inputs->size.width == render_width ? 0 : 72;
+}
+
 int check(Device& gpu, const temporal::SceneSample& sample, const Targets& targets) {
     if (!sample.frame.render || sample.frame.render->width != render_width) return 20;
     if (sample.depth.Get() != targets.depth.Get()) return 21;
@@ -201,8 +209,14 @@ int main() {
     if (tracker.finish_frame(gpu.context.Get()).frame.render) return 4;
     tracker.set_active(true);
     tracker.start_frame(backbuffer.Get());
+    game_frame(gpu, targets, false);
+    if (tracker.peek()) return 5;
+    tracker.finish_frame(gpu.context.Get());
+    tracker.start_frame(backbuffer.Get());
     game_frame(gpu, targets, true);
-    int result = check(gpu, tracker.finish_frame(gpu.context.Get()), targets);
+    int result = peek(targets);
+    if (result == 0) result = check(gpu, tracker.finish_frame(gpu.context.Get()), targets);
+    if (result == 0 && tracker.peek()) result = 73;
     game_frame(gpu, targets, true);
     if (result == 0 && tracker.finish_frame(gpu.context.Get()).camera) result = 30;
     if (result == 0) result = observe(gpu, targets, backbuffer.Get());

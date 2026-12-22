@@ -7,13 +7,17 @@
 #include "renderer/frame_status.hpp"
 #include "renderer/screen_space_pass.hpp"
 #include "renderer/appearance_pass.hpp"
+#include "renderer/camera_motion_source.hpp"
+#include "renderer/history_motion.hpp"
 #include "nr/session.hpp"
 
 #include <d3d11.h>
 #include <dxgi.h>
 #include <chrono>
 #include <filesystem>
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <wrl/client.h>
 
 namespace neuralfx {
@@ -38,6 +42,8 @@ private:
     void render_photoreal(ID3D11ShaderResourceView* input, ColorEncoding encoding,
         ID3D11ShaderResourceView* depth = nullptr);
     bool render_screen_space(ID3D11ShaderResourceView* depth);
+    ID3D11ShaderResourceView* history_motion();
+    void report_history_motion(HistoryMotion source);
     ColorEncoding input_encoding() const noexcept;
     void poll_hotkey() noexcept;
     void poll_config();
@@ -58,6 +64,8 @@ private:
     ScreenSpacePass screen_space_;
     AppearancePass appearance_;
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> engine_motion_;
+    std::unique_ptr<CameraMotionSource> camera_motion_;
+    std::optional<HistoryMotion> history_source_;
     Microsoft::WRL::ComPtr<ID3D11Device> device_;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> context_;
     Microsoft::WRL::ComPtr<ID3D11VertexShader> vertex_;

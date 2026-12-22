@@ -93,7 +93,7 @@ The decoder predicts diffuse gain, specular light and texture. A conditional dif
 
 ### Native motion input
 
-Neither game has a verified engine velocity binding in this project. Without a submission the neural passes use the current frame only. Camera reprojection for FSR stays independent.
+Neither game has a verified engine velocity binding in this project. Without a submission the neural history follows the game camera motion reconstructed from the scene depth, with the cabin held still, at any game render scale; the motion is converted to output pixels. The log reports `Neural history follows the game camera motion`, or `NativeMotion unavailable; neural history bypassed` when the scene could not be found. Camera reprojection for FSR stays independent.
 
 An engine integration can call `submit_engine_motion(backbuffer, view)` from `src/renderer/engine_motion.hpp` immediately before each Present. The view must belong to the same D3D11 device, cover the output at mip zero in single-sample RG16F or RG32F and encode previous pixel minus current pixel, X right and Y down, excluding jitter. Supply camera and object motion together. Omit the submission on cuts. Each submission is consumed once. This is a NeuralFX interface, not an existing SCS SDK function.
 

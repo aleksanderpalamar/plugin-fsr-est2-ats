@@ -14,6 +14,9 @@ add_executable(neuralfx_appearance_tests tests/appearance_tests.cpp)
 target_link_libraries(neuralfx_appearance_tests PRIVATE neuralfx_config)
 target_compile_definitions(neuralfx_appearance_tests PRIVATE NEURALFX_DEFAULT_INI="${CMAKE_CURRENT_SOURCE_DIR}/config/neuralfx.ini")
 add_test(NAME neuralfx_appearance_tests COMMAND neuralfx_appearance_tests)
+add_executable(neuralfx_history_motion_tests tests/history_motion_tests.cpp src/renderer/history_motion.cpp)
+target_link_libraries(neuralfx_history_motion_tests PRIVATE neuralfx_config)
+add_test(NAME neuralfx_history_motion_tests COMMAND neuralfx_history_motion_tests)
 add_executable(neuralfx_residual_tests tests/neural_residual_tests.cpp)
 target_compile_features(neuralfx_residual_tests PRIVATE cxx_std_20)
 add_test(NAME neuralfx_residual_tests COMMAND neuralfx_residual_tests)
@@ -98,6 +101,7 @@ add_library(dxgi SHARED
     src/renderer/renderer_settings.cpp
     src/renderer/renderer_nr.cpp
     src/renderer/renderer_passes.cpp
+    src/renderer/renderer_history.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
     src/renderer/renderer_screen_space.cpp

@@ -91,6 +91,8 @@ void Renderer::reset_unlocked() noexcept {
     vertex_.Reset();
     screen_space_.reset();
     engine_motion_.Reset();
+    camera_motion_.reset();
+    history_source_.reset();
     appearance_.reset();
     DepthCapture::instance().reset();
     context_.Reset();
@@ -173,6 +175,11 @@ HRESULT Renderer::initialize_photoreal() {
     HRESULT result = device_->CreateSamplerState(&sampler, &sampler_);
     if (FAILED(result)) return result;
     load_lut();
+    camera_motion_ = std::make_unique<CameraMotionSource>();
+    if (FAILED(camera_motion_->initialize(device_.Get(), module_directory() / L"NeuralFX" / L"shaders"))) {
+        camera_motion_.reset();
+        log("Camera motion unavailable; neural history needs engine motion");
+    }
     return S_OK;
 }
 }

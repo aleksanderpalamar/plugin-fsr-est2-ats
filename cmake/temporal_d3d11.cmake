@@ -1,8 +1,10 @@
 add_library(neuralfx_upscale_host STATIC src/upscale/resolve_replacement.cpp src/upscale/upscale_stage.cpp
     src/upscale/upscale_runtime.cpp src/upscale/device_ownership.cpp src/upscale/history_reset.cpp src/dxgi/swapchain_access.cpp
+    src/dxgi/scene_feed.cpp
     src/game/game_scale_variables.cpp src/game/render_scale_runtime.cpp
     src/renderer/upscale_inputs.cpp src/renderer/blit_pass.cpp src/renderer/depth_to_float_pass.cpp
     src/renderer/resolve_frame_pass.cpp src/renderer/camera_frame_slot.cpp src/renderer/camera_motion_pass.cpp
+    src/renderer/camera_motion_source.cpp src/renderer/history_motion.cpp
     src/renderer/motion_targets.cpp src/renderer/compute_state.cpp src/upscale/frame_capture.cpp src/upscale/texture_readback.cpp src/upscale/texel_size.cpp
     src/renderer/reactive_mask_pass.cpp)
 target_compile_features(neuralfx_upscale_host PUBLIC cxx_std_20)

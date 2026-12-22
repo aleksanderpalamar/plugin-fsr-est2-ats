@@ -157,6 +157,13 @@ SceneSample SceneTracker::finish_frame(ID3D11DeviceContext* context) noexcept {
     return sample;
 }
 
+std::optional<SceneInputs> SceneTracker::peek() noexcept {
+    std::lock_guard lock(mutex_);
+    auto render = recognizer_.frame().render;
+    if (!recording_ || !resolved_ || !depth_ || !render) return std::nullopt;
+    return SceneInputs{depth_, resolve_.resolve(), *render};
+}
+
 std::optional<std::uint64_t> SceneTracker::scene_depth() noexcept {
     if (!active() || inside_listener) return std::nullopt;
     std::lock_guard lock(mutex_);

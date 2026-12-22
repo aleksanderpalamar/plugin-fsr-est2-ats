@@ -24,6 +24,12 @@ struct SceneSample {
     StageTimes times;
 };
 
+struct SceneInputs {
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> depth;
+    Microsoft::WRL::ComPtr<ID3D11Buffer> resolve;
+    RenderSize size;
+};
+
 class SceneTracker {
 public:
     void set_active(bool active) noexcept { active_.store(active, std::memory_order_release); }
@@ -32,6 +38,7 @@ public:
     void targets_bound(ID3D11DeviceContext* context) noexcept;
     DrawDecision draw(ID3D11DeviceContext* context) noexcept;
     SceneSample finish_frame(ID3D11DeviceContext* context) noexcept;
+    std::optional<SceneInputs> peek() noexcept;
     std::optional<std::uint64_t> scene_depth() noexcept;
     void attach(PassListener* listener) noexcept;
     void detach(PassListener* listener) noexcept;

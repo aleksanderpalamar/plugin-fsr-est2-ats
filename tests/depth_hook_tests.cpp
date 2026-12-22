@@ -87,7 +87,7 @@ int main() {
     if (!neuralfx::DepthCapture::instance().take_view()) return 9;
     if (neuralfx::DepthCapture::instance().copies_per_frame() != 2) return 10;
     ComPtr<ID3D11DepthStencilView> puddles;
-    if (FAILED(create_depth(device.Get(), puddles))) return 11;
+    if (FAILED(create_depth(device.Get(), puddles, 32, 32))) return 21;
     ComPtr<ID3D11Resource> world;
     depth->GetResource(&world);
     auto world_id = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(world.Get()));
@@ -95,8 +95,8 @@ int main() {
     context->OMSetRenderTargets(0, nullptr, depth.Get());
     context->OMSetRenderTargets(0, nullptr, puddles.Get());
     context->OMSetRenderTargets(0, nullptr, nullptr);
-    if (!neuralfx::DepthCapture::instance().take_view()) return 12;
-    if (neuralfx::DepthCapture::instance().copies_per_frame() != 1) return 13;
+    if (!neuralfx::DepthCapture::instance().take_view()) return 22;
+    if (neuralfx::DepthCapture::instance().copies_per_frame() != 1) return 23;
     neuralfx::DepthCapture::instance().set_scene_depth({});
     context->OMSetRenderTargets(0, nullptr, depth.Get());
     context->OMSetRenderTargetsAndUnorderedAccessViews(

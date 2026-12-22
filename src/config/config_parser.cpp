@@ -62,6 +62,7 @@ constexpr std::array raytracing_parameters{
     Parameter<RaytracingSettings>{"rt_reflection_strength", &RaytracingSettings::reflection_strength, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_occlusion_strength", &RaytracingSettings::occlusion_strength, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_bounce_strength", &RaytracingSettings::bounce_strength, 0.0f, 1.0f},
+    Parameter<RaytracingSettings>{"rt_sky_fill", &RaytracingSettings::sky_fill, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_occlusion_radius", &RaytracingSettings::occlusion_radius, 0.1f, 10.0f},
     Parameter<RaytracingSettings>{"rt_thickness", &RaytracingSettings::thickness, 0.01f, 10.0f},
     Parameter<RaytracingSettings>{"rt_max_distance", &RaytracingSettings::max_distance, 1.0f, 10000.0f},

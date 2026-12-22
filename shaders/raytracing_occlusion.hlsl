@@ -5,6 +5,8 @@ static const float occlusion_gain = 2.0;
 static const float max_occlusion_pixels = 96.0;
 static const float tau = 6.28318531;
 
+#include "sky_tint.hlsl"
+
 struct Occlusion {
     float amount;
     float3 bounce;
@@ -53,6 +55,7 @@ Occlusion SampleOcclusion(int2 pixel, float3 position, float3 normal) {
 float3 ApplyOcclusion(float3 color, int2 pixel, float3 position, float3 normal, float gain) {
     if (occlusion_strength <= 0.0 && bounce_strength <= 0.0) return color;
     Occlusion occlusion = SampleOcclusion(pixel, position, normal);
-    float visibility = 1.0 - occlusion_strength * occlusion.amount;
-    return color * visibility + color * occlusion.bounce * bounce_strength * gain;
+    float loss = occlusion_strength * occlusion.amount;
+    float3 fill = loss > 0.0 && sky_fill > 0.0 ? SkyTint() * sky_fill * loss : 0.0;
+    return color * (1.0 - loss + fill) + color * occlusion.bounce * bounce_strength * gain;
 }

@@ -123,6 +123,7 @@ The `raytracing` pass converts the captured depth to view-space distance, recons
 | `rt_reflection_strength` | 0.30 | 0–1 | Reflection blend after Fresnel and masks |
 | `rt_occlusion_strength` | 0.30 | 0–1 | Ambient occlusion darkening |
 | `rt_bounce_strength` | 0.25 | 0–1 | Indirect light from nearby occluders |
+| `rt_sky_fill` | 0.50 | 0–1 | Share of occluded light replaced by light tinted with the visible sky color |
 | `rt_occlusion_radius` | 1.5 | 0.1–10 | Occlusion search radius in meters |
 | `rt_thickness` | 0.5 | 0.01–10 | Assumed surface thickness for reflection hits, in meters |
 | `rt_max_distance` | 250 | 1–10000 | Distance in meters beyond which pixels are left unchanged; also the reflection ray length |

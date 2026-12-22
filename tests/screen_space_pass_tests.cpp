@@ -100,6 +100,21 @@ void occlusion_cases(Fixture& fixture) {
     require_above(-channel_gain(scene, output, wall, 1), 0.0f, "wall above the ground is occluded");
 }
 
+void sky_fill_cases(Fixture& fixture) {
+    auto scene = make_scene(width, height, Projection{});
+    auto settings = settings_for(Projection{});
+    settings.occlusion_strength = 1.0f;
+    auto dark = run(fixture, scene, constants_for(settings));
+    settings.sky_fill = 1.0f;
+    auto filled = run(fixture, scene, constants_for(settings));
+    float dark_green = channel_gain(scene, dark, wall_base, 1);
+    float filled_green = channel_gain(scene, filled, wall_base, 1);
+    require_above(filled_green - dark_green, 0.002f, "sky fill restores light lost to occlusion");
+    float cool = channel_gain(scene, filled, wall_base, 2) - channel_gain(scene, filled, wall_base, 0);
+    require_above(cool, 0.002f, "restored light takes the blue sky tint");
+    require_near(channel_gain(scene, filled, near_ground, 1), 0.0f, 0.005f, "open ground is unchanged");
+}
+
 void bounce_cases(Fixture& fixture) {
     auto scene = make_scene(width, height, Projection{});
     auto settings = settings_for(Projection{});
@@ -125,7 +140,7 @@ int main() {
         return 2;
     }
     constexpr std::array cases{appearance_cases, identity_cases, srgb_input_cases, background_cases,
-        depth_view_cases, normals_view_cases, reflection_cases, occlusion_cases, bounce_cases};
+        depth_view_cases, normals_view_cases, reflection_cases, occlusion_cases, sky_fill_cases, bounce_cases};
     int failures = 0;
     for (auto test_case : cases) {
         try {

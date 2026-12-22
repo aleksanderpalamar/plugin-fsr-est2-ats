@@ -14,6 +14,9 @@ add_executable(neuralfx_appearance_tests tests/appearance_tests.cpp)
 target_link_libraries(neuralfx_appearance_tests PRIVATE neuralfx_config)
 target_compile_definitions(neuralfx_appearance_tests PRIVATE NEURALFX_DEFAULT_INI="${CMAKE_CURRENT_SOURCE_DIR}/config/neuralfx.ini")
 add_test(NAME neuralfx_appearance_tests COMMAND neuralfx_appearance_tests)
+add_executable(neuralfx_photographic_response_tests tests/photographic_response_tests.cpp)
+target_compile_features(neuralfx_photographic_response_tests PRIVATE cxx_std_20)
+add_test(NAME neuralfx_photographic_response_tests COMMAND neuralfx_photographic_response_tests)
 add_executable(neuralfx_residual_tests tests/neural_residual_tests.cpp)
 target_compile_features(neuralfx_residual_tests PRIVATE cxx_std_20)
 add_test(NAME neuralfx_residual_tests COMMAND neuralfx_residual_tests)
@@ -193,6 +196,7 @@ add_test(NAME neuralfx_depth_hook_tests COMMAND neuralfx_depth_hook_tests)
 add_executable(neuralfx_screen_space_pass_tests
     tests/screen_space_pass_tests.cpp
     tests/appearance_gpu_tests.cpp
+    tests/photoreal_response_gpu_tests.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
     src/renderer/screen_space_pass.cpp

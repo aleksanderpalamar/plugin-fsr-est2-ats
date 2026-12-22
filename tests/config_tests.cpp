@@ -54,5 +54,12 @@ int main() {
     if (sanitized.photoreal.highlight_start >= sanitized.photoreal.highlight_end) return 20;
     std::istringstream negative_black("black_level=-0.05\n");
     if (neuralfx::parse_config(negative_black).photoreal.black_level != 0.0f) return 24;
+    if (defaults.photoreal.photographic_tone != 1.0f) return 35;
+    std::istringstream photographic("photographic_tone=0.4\n");
+    auto camera = neuralfx::parse_config(photographic);
+    if (camera.photoreal.photographic_tone != 0.4f) return 26;
+    if (neuralfx::make_photoreal_constants(camera, true, false, false, 0, 0.0f).photographic_tone != 0.4f) return 27;
+    std::istringstream excessive("photographic_tone=3\n");
+    if (neuralfx::parse_config(excessive).photoreal.photographic_tone != 1.0f) return 28;
     return 0;
 }

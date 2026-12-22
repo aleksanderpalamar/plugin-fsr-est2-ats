@@ -6,6 +6,7 @@
 #include <array>
 #include <charconv>
 #include <string_view>
+#include <utility>
 
 namespace neuralfx {
 namespace {
@@ -35,6 +36,7 @@ void DepthCapture::configure(ID3D11Device* device, UINT width, UINT height) noex
     ready_ = false;
     copies_ = 0;
     copies_per_frame_ = 0;
+    selector_.reset();
 }
 
 void DepthCapture::reset() noexcept {
@@ -91,6 +93,8 @@ void DepthCapture::capture(ID3D11DeviceContext* context, ID3D11DepthStencilView*
     Microsoft::WRL::ComPtr<ID3D11Device> owner;
     texture->GetDevice(&owner);
     if (owner.Get() != device_.Get()) return;
+    DepthCandidate candidate{reinterpret_cast<std::uintptr_t>(texture.Get()), description.Width, description.Height};
+    if (selector_.offer(candidate) == DepthChoice::Skip) return;
     if (!prepare(description, formats->texture, formats->view)) return;
     context->CopyResource(copy_.Get(), texture.Get());
     ready_ = true;
@@ -99,6 +103,7 @@ void DepthCapture::capture(ID3D11DeviceContext* context, ID3D11DepthStencilView*
 
 Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> DepthCapture::take_view() noexcept {
     std::unique_lock lock(mutex_);
+    selector_.begin_frame();
     if (!ready_) return nullptr;
     ready_ = false;
     bool changed = copies_ != copies_per_frame_;
@@ -109,6 +114,15 @@ Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> DepthCapture::take_view() noexc
     lock.unlock();
     if (changed) log_copies(copies);
     return view;
+}
+
+void DepthCapture::set_scene_depth(DepthSelector::SceneDepth scene) noexcept {
+    std::lock_guard lock(mutex_);
+    try {
+        selector_.set_scene(std::move(scene));
+    } catch (...) {
+        selector_.set_scene({});
+    }
 }
 
 unsigned DepthCapture::copies_per_frame() noexcept {

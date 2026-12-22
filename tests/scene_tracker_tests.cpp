@@ -199,9 +199,12 @@ int main() {
     tracker.start_frame(backbuffer.Get());
     game_frame(gpu, targets, true);
     if (tracker.finish_frame(gpu.context.Get()).frame.render) return 4;
+    if (tracker.scene_depth()) return 5;
     tracker.set_active(true);
     tracker.start_frame(backbuffer.Get());
     game_frame(gpu, targets, true);
+    auto scene_depth = tracker.scene_depth();
+    if (!scene_depth || *scene_depth != reinterpret_cast<std::uintptr_t>(targets.depth.Get())) return 6;
     int result = check(gpu, tracker.finish_frame(gpu.context.Get()), targets);
     game_frame(gpu, targets, true);
     if (result == 0 && tracker.finish_frame(gpu.context.Get()).camera) result = 30;

@@ -56,6 +56,10 @@ add_test(NAME neuralfx_raytracing_scene_tests COMMAND neuralfx_raytracing_scene_
 add_executable(neuralfx_raytracing_gpu_data_tests tests/raytracing_gpu_data_tests.cpp)
 target_link_libraries(neuralfx_raytracing_gpu_data_tests PRIVATE neuralfx_raytracing)
 add_test(NAME neuralfx_raytracing_gpu_data_tests COMMAND neuralfx_raytracing_gpu_data_tests)
+add_executable(neuralfx_depth_selection_tests tests/depth_selection_tests.cpp src/dxgi/depth_selection.cpp)
+target_compile_features(neuralfx_depth_selection_tests PRIVATE cxx_std_20)
+target_include_directories(neuralfx_depth_selection_tests PRIVATE src)
+add_test(NAME neuralfx_depth_selection_tests COMMAND neuralfx_depth_selection_tests)
 include(cmake/diagnostics_tests.cmake)
 include(cmake/temporal_tests.cmake)
 include(cmake/performance.cmake)
@@ -87,6 +91,7 @@ add_library(dxgi SHARED
     src/dxgi/swapchain_hook.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_selection.cpp
     src/screenshots/integration.cpp
     src/screenshots/steam_loader.cpp
     src/screenshots/steam_imports.cpp
@@ -179,6 +184,7 @@ add_executable(neuralfx_depth_hook_tests
     tests/depth_hook_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
 )

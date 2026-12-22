@@ -1,3 +1,5 @@
+#include "natural_saturation.hlsl"
+
 static const float black_shadow_range = 0.25;
 static const float black_toe_end = 0.03;
 static const float contrast_pivot = 0.18;
@@ -41,4 +43,18 @@ float3 ApplySplitToning(float3 color) {
 float3 CompressSaturation(float3 color) {
     float luminance = Luminance(color);
     return lerp(luminance.xxx, color, saturation);
+}
+
+float3 ApplyNaturalColor(float3 color) {
+    if (natural_color <= 0.0) return color;
+    float3 encoded = saturate(LinearToSrgb(color));
+    float highest = max(encoded.r, max(encoded.g, encoded.b));
+    float lowest = min(encoded.r, min(encoded.g, encoded.b));
+    if (highest <= 0.0001) return color;
+    float saturation = (highest - lowest) / highest;
+    float target = NaturalSaturation(saturation, natural_color);
+    if (target >= saturation) return color;
+    float light = Luminance(encoded);
+    float scale = ChromaScale(light, lowest, highest, target);
+    return SrgbToLinear(light + (encoded - light) * scale);
 }

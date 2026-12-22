@@ -21,7 +21,7 @@ int main() {
     if (neuralfx::parse_config(clamped).sharpness != 1.0f) return 5;
     if (defaults.photoreal.exposure_ev != 0.10f) return 6;
     if (defaults.photoreal.neural_strength != 0.0f) return 7;
-    if (defaults.photoreal.photoreal_sharpness != 0.30f) return 8;
+    if (defaults.photoreal.photoreal_sharpness != 0.15f || defaults.photoreal.clarity != 0.08f) return 8;
     auto disabled_optional = neuralfx::make_photoreal_constants(defaults, true, false, true, 2, 0.0f);
     if (disabled_optional.neural_source != neuralfx::NeuralSource::None || disabled_optional.has_lut != 0) return 21;
     std::istringstream photoreal("mode=photoreal\nexposure_ev=0.25\nlut_strength=1\n"
@@ -61,5 +61,15 @@ int main() {
     if (neuralfx::make_photoreal_constants(camera, true, false, false, 0, 0.0f).photographic_tone != 0.4f) return 27;
     std::istringstream excessive("photographic_tone=3\n");
     if (neuralfx::parse_config(excessive).photoreal.photographic_tone != 1.0f) return 28;
+    if (defaults.photoreal.natural_color != 1.0f) return 29;
+    std::istringstream natural("natural_color=0.3\n");
+    auto muted = neuralfx::parse_config(natural);
+    if (muted.photoreal.natural_color != 0.3f) return 30;
+    if (neuralfx::make_photoreal_constants(muted, true, false, false, 0, 0.0f).natural_color != 0.3f) return 31;
+    if (defaults.dataset_capture != neuralfx::DatasetCapture::Off) return 32;
+    std::istringstream capture("dataset_capture=on\n");
+    if (neuralfx::parse_config(capture).dataset_capture != neuralfx::DatasetCapture::On) return 33;
+    std::istringstream unknown_capture("dataset_capture=maybe\n");
+    if (neuralfx::parse_config(unknown_capture).dataset_capture != neuralfx::DatasetCapture::Off) return 34;
     return 0;
 }

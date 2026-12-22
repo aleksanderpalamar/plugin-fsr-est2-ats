@@ -30,7 +30,8 @@ struct alignas(16) PhotorealConstants {
     std::uint32_t has_lut;
     float frame_index;
     float photographic_tone;
-    float padding[2];
+    float natural_color;
+    float padding;
 };
 
 static_assert(sizeof(PhotorealConstants) == 96);
@@ -62,7 +63,8 @@ inline PhotorealConstants make_photoreal_constants(const Config& config,
         static_cast<std::uint32_t>(lut_size > 1 && settings.lut_strength > 0.0f),
         frame_index,
         settings.photographic_tone,
-        {0.0f, 0.0f}
+        settings.natural_color,
+        0.0f
     };
 }
 }

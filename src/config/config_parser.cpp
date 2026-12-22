@@ -56,7 +56,8 @@ constexpr std::array photoreal_parameters{
     Parameter<PhotorealSettings>{"tone_strength", &PhotorealSettings::tone_strength, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"highlight_start", &PhotorealSettings::highlight_start, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"highlight_end", &PhotorealSettings::highlight_end, 0.0f, 1.0f},
-    Parameter<PhotorealSettings>{"photographic_tone", &PhotorealSettings::photographic_tone, 0.0f, 1.0f}
+    Parameter<PhotorealSettings>{"photographic_tone", &PhotorealSettings::photographic_tone, 0.0f, 1.0f},
+    Parameter<PhotorealSettings>{"natural_color", &PhotorealSettings::natural_color, 0.0f, 1.0f}
 };
 
 constexpr std::array raytracing_parameters{
@@ -69,7 +70,8 @@ constexpr std::array raytracing_parameters{
     Parameter<RaytracingSettings>{"rt_max_distance", &RaytracingSettings::max_distance, 1.0f, 10000.0f},
     Parameter<RaytracingSettings>{"rt_near_plane", &RaytracingSettings::near_plane, 0.001f, 10.0f},
     Parameter<RaytracingSettings>{"rt_far_plane", &RaytracingSettings::far_plane, 1.0f, 1000000.0f},
-    Parameter<RaytracingSettings>{"rt_vertical_fov", &RaytracingSettings::vertical_fov, 10.0f, 150.0f}
+    Parameter<RaytracingSettings>{"rt_vertical_fov", &RaytracingSettings::vertical_fov, 10.0f, 150.0f},
+    Parameter<RaytracingSettings>{"rt_depth_floor", &RaytracingSettings::depth_floor, 0.0f, 0.5f}
 };
 
 constexpr std::array depth_conventions{
@@ -97,6 +99,11 @@ constexpr std::array upscale_qualities{
     Choice<upscale::QualityProfile>{"balanced", upscale::QualityProfile::Balanced},
     Choice<upscale::QualityProfile>{"performance", upscale::QualityProfile::Performance},
     Choice<upscale::QualityProfile>{"ultra_performance", upscale::QualityProfile::UltraPerformance}
+};
+
+constexpr std::array dataset_captures{
+    Choice<DatasetCapture>{"off", DatasetCapture::Off},
+    Choice<DatasetCapture>{"on", DatasetCapture::On}
 };
 
 template <typename Settings, size_t Count>
@@ -133,6 +140,7 @@ void assign(Config& config, std::string_view key, std::string_view value) {
     if (key == "rt_debug") assign_choice(config.raytracing.debug_view, debug_views, value);
     if (key == "upscale_mode") assign_choice(config.upscale_mode, upscale_modes, value);
     if (key == "upscale_quality") assign_choice(config.upscale_quality, upscale_qualities, value);
+    if (key == "dataset_capture") assign_choice(config.dataset_capture, dataset_captures, value);
     auto parsed = parse_number(value);
     if (!parsed) return;
     if (key == "sharpness") config.sharpness = std::clamp(*parsed, 0.0f, 1.0f);

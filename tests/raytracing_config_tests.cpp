@@ -25,7 +25,9 @@ RaytracingSettings parse(const std::string& text) {
 void parsing_cases() {
     auto settings = parse("rt_reflection_strength=0.6\nrt_occlusion_strength=0.4\n"
         "rt_bounce_strength=0.2\nrt_occlusion_radius=2.5\nrt_thickness=0.75\n"
-        "rt_max_distance=400\nrt_near_plane=0.05\nrt_far_plane=8000\nrt_vertical_fov=70\n");
+        "rt_max_distance=400\nrt_near_plane=0.05\nrt_far_plane=8000\nrt_vertical_fov=70\nrt_sky_fill=0.7\n");
+    require(near(settings.sky_fill, 0.7f), "sky fill parsed");
+    require(near(RaytracingSettings{}.sky_fill, 0.5f), "sky fill default");
     require(near(settings.reflection_strength, 0.6f), "reflection strength parsed");
     require(near(settings.occlusion_strength, 0.4f), "occlusion strength parsed");
     require(near(settings.bounce_strength, 0.2f), "bounce strength parsed");

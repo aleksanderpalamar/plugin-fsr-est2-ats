@@ -4,6 +4,7 @@ static const float indirect_hit_bias = 0.02;
 static const float golden_ratio = 0.61803399;
 
 #include "raytracing_screen.hlsl"
+#include "sky_tint.hlsl"
 #include "weather_state.hlsl"
 
 struct IndirectLight {
@@ -79,7 +80,8 @@ float3 ApplyIndirect(float3 color, int2 pixel, float3 position, float3 normal, f
     float brightness = dot(relative, linear_luma);
     float lost = saturate(1.0 - brightness);
     float3 tint = relative / max(brightness, 0.05) - 1.0;
-    float shade = 1.0 - occlusion_strength * WeatherMix(float4(0.8, 1.25, 1.25, 0.5), 1.0) * lost;
+    float loss = occlusion_strength * WeatherMix(float4(0.8, 1.25, 1.25, 0.5), 1.0) * lost;
+    float3 fill = loss > 0.0 && sky_fill > 0.0 ? SkyTint() * sky_fill * loss : 0.0;
     float bounce = bounce_strength * gain * WeatherMix(float4(1.0, 0.8, 0.8, 0.5), 1.0) * light.occlusion;
-    return color * max(shade, 0.0) * max(1.0 + bounce * tint, 0.0);
+    return color * max(1.0 - loss + fill, 0.0) * max(1.0 + bounce * tint, 0.0);
 }

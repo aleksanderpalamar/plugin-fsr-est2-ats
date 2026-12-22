@@ -34,6 +34,7 @@ struct RaytracingSettings {
     float reflection_strength = 0.30f;
     float occlusion_strength = 0.30f;
     float bounce_strength = 0.25f;
+    float sky_fill = 0.5f;
     float occlusion_radius = 1.5f;
     float thickness = 0.5f;
     float max_distance = 250.0f;

@@ -29,6 +29,20 @@ def predict(model, x):
     return np.maximum(x @ a + b, 0) @ c + d
 
 
+ROUGHNESS = np.array([.9, .8, .25, .15, 1.0])
+REFLECTANCE = np.array([.04, .04, .05, .5, 0.0])
+
+
+def shadow(luma):
+    t = np.clip((luma - .02) / .23, 0, 1)
+    return 1 - t * t * (3 - 2 * t)
+
+
+def fresnel(labels, facing):
+    base = REFLECTANCE[labels]
+    return base + (1 - base) * (1 - facing) ** 5 * (labels < 4)
+
+
 def samples(seed, count):
     rng = np.random.default_rng(seed)
     labels = rng.integers(5, size=count)
@@ -42,14 +56,15 @@ def samples(seed, count):
     activity = np.clip(activity * rng.uniform(.25, 1.75, count), 0, 1)
     luma = rgb @ [.2126, .7152, .0722]
     detail = rng.uniform(-1, 1, count) * activity
-    slope, latent = rng.uniform(-1, 1, (2, count))
-    diffuse = np.array([.22, .46, .16, .08, 0])[labels] * (1 - luma) * (1 + .6 * slope)
-    specular = np.array([.06, .04, .47, .75, 0])[labels] * np.maximum(luma + detail, 0) ** 2
-    texture = np.array([.55, .68, .16, .24, 0])[labels] * (latent * .55 + detail)
+    slope = rng.uniform(-1, 1, count)
+    facing = rng.uniform(0, 1, count)
+    diffuse = np.array([.22, .46, .16, .08, 0])[labels] * shadow(luma) * (.5 + .5 * np.maximum(slope, 0))
+    specular = fresnel(labels, facing) * (1 - ROUGHNESS[labels]) * (.3 + .7 * luma)
+    texture = np.array([.55, .68, .16, .24, 0])[labels] * detail
     changes = rng.uniform(0, 1, (count, 2))
     history = .8 * np.exp(-5 * (changes ** 2).sum(axis=1, keepdims=True))
     return (np.column_stack((rgb, activity)), np.eye(5)[labels],
-            np.column_stack((luma, detail, slope, latent)),
+            np.column_stack((luma, detail, slope, facing)),
             np.column_stack((diffuse, specular, texture)), changes, history)
 
 
@@ -75,14 +90,21 @@ def evaluate(models, seed, frames=None):
         x, labels, context, targets = frames
     data = condition(classifier, x, context)
     output = predict(decoder, data)
-    data[:, -1] *= -1
     ratio = abs(output - targets).mean(0) / np.maximum(abs(targets).mean(0), 1e-8)
     scores = data[:, :4]
     classes = np.where(scores.max(1) >= .45, scores.argmax(1), 4)
-    return dict(classification=float((classes == labels.argmax(1)).mean()),
+    truth = labels.argmax(1)
+    glossy = (truth == 2) | (truth == 3)
+    grazing = output[glossy & (context[:, 3] < .2), 1].mean()
+    facing = max(output[glossy & (context[:, 3] > .8), 1].mean(), 1e-6)
+    ground = (truth <= 1)
+    return dict(classification=float((classes == truth).mean()),
                 lighting_error_ratio=float(max(ratio[:2])), detail_error_ratio=float(ratio[2]),
                 history_error=float(abs(predict(gate, changes) - history).mean()),
-                latent_response=float(abs(output[:, 2] - predict(decoder, data)[:, 2]).mean()))
+                fresnel_gain=float(grazing / facing),
+                lit_fill=float(abs(output[context[:, 0] > .5, 0]).mean()),
+                shadow_fill=float(output[ground & (context[:, 0] < .03), 0].mean()),
+                texture_mean=float(output[:, 2].mean()))
 
 
 def vector(values):

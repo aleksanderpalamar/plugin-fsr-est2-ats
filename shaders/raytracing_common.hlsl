@@ -23,7 +23,8 @@ cbuffer ScreenSpaceParameters : register(b0) {
     uint appearance_history;
     float neural_strength;
     float sky_fill;
-    float3 constants_padding;
+    float depth_floor;
+    float2 constants_padding;
 };
 
 struct PixelInput {
@@ -51,7 +52,7 @@ int2 UvPixel(float2 uv) {
 }
 
 float StandardDepth(float device_depth) {
-    return depth_convention == depth_reversed ? 1.0 - device_depth : device_depth;
+    return depth_convention == depth_reversed ? 1.0 - (device_depth - depth_floor) : device_depth + depth_floor;
 }
 
 bool IsBackground(float device_depth) {

@@ -31,7 +31,8 @@ struct alignas(16) ScreenSpaceConstants {
     std::uint32_t appearance_history;
     float neural_strength;
     float sky_fill;
-    float padding[3];
+    float depth_floor;
+    float padding[2];
 };
 
 static_assert(sizeof(ScreenSpaceConstants) == 96);
@@ -63,7 +64,8 @@ inline std::optional<ScreenSpaceConstants> make_screen_space_constants(
         static_cast<std::uint32_t>(input == ColorEncoding::Srgb),
         0, 0, 0.0f,
         settings.sky_fill,
-        {0.0f, 0.0f, 0.0f}
+        settings.depth_floor,
+        {0.0f, 0.0f}
     };
 }
 }

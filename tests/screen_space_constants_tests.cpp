@@ -54,7 +54,11 @@ void state_cases() {
     auto encoded = make_screen_space_constants(settings, 8, 8, ColorEncoding::Srgb);
     require(linear && linear->decode_input == 0, "linear input is not decoded");
     require(encoded && encoded->decode_input == 1, "sRGB input is decoded");
-    require(linear->depth_convention == 0 && linear->debug_view == 0, "default states");
+    require(linear->depth_convention == 1 && linear->debug_view == 0, "default states");
+    require(near(linear->depth_floor, 0.01f), "depth floor copied");
+    settings.depth = DepthConvention::Standard;
+    require(make_screen_space_constants(settings, 8, 8, ColorEncoding::Linear)->depth_convention == 0,
+        "standard depth flag");
     settings.depth = DepthConvention::Reversed;
     settings.debug_view = TraceDebugView::Reflection;
     auto changed = make_screen_space_constants(settings, 8, 8, ColorEncoding::Linear);

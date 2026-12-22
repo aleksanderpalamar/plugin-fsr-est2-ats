@@ -13,20 +13,35 @@ class AppearanceTests(unittest.TestCase):
         self.assertLess(scores["lighting_error_ratio"], 0.55)
         self.assertLess(scores["detail_error_ratio"], 0.65)
         self.assertLess(scores["history_error"], 0.07)
-        self.assertGreater(scores["latent_response"], 0.05)
+        self.assertGreater(scores["fresnel_gain"], 2.0)
+        self.assertLess(scores["lit_fill"], 0.02)
+        self.assertGreater(scores["shadow_fill"], 0.05)
+        self.assertLess(abs(scores["texture_mean"]), 0.02)
+
+    def test_physical_targets(self):
+        import numpy as np
+        from train_appearance import samples
+        x, labels, context, targets, _, _ = samples(5, 20000)
+        glossy = labels[:, 2:4].any(axis=1)
+        grazing = glossy & (context[:, 3] < 0.2)
+        facing = glossy & (context[:, 3] > 0.8)
+        self.assertGreater(targets[grazing, 1].mean(), 2.0 * targets[facing, 1].mean())
+        lit = context[:, 0] > 0.5
+        self.assertEqual(abs(targets[lit, 0]).max(), 0.0)
+        self.assertLess(abs(targets[:, 2].mean()), 0.01)
 
     def test_frame_features(self):
         import numpy as np
         from appearance_dataset import frame_samples
         frame = dict(rgb=np.zeros((3, 3, 3)), material=np.zeros((3, 3), dtype=int),
-                     slope=np.zeros((3, 3)), targets=np.zeros((3, 3, 3)))
+                     slope=np.zeros((3, 3)), facing=np.full((3, 3), 0.75), targets=np.zeros((3, 3, 3)))
         frame["rgb"][1, 1] = 0.125
         frame["material"][1, 1] = 1
         frame["material"][0, 0] = -1
         x, y, context, target = frame_samples(frame)
         self.assertEqual(len(target), 8)
         np.testing.assert_allclose(x[3], [0.125, 0.125, 0.125, 0.5])
-        np.testing.assert_allclose(context[3, :3], [0.125, 0.5, 0])
+        np.testing.assert_allclose(context[3], [0.125, 0.5, 0, 0.75])
         self.assertEqual(y[3, 1], 1)
         frame["material"][1, 1] = 5
         with self.assertRaises(ValueError):
@@ -40,7 +55,7 @@ class AppearanceTests(unittest.TestCase):
         import numpy as np
         from appearance_dataset import frame_samples
         frame = dict(rgb=np.zeros((3, 3, 3)), material=np.full((3, 3), -1, dtype=int),
-                     slope=np.zeros((3, 3)), targets=np.zeros((3, 3, 3)))
+                     slope=np.zeros((3, 3)), facing=np.ones((3, 3)), targets=np.zeros((3, 3, 3)))
         frame["material"][1, 1] = 0
         for row, col in np.ndindex(3, 3):
             distance = abs(row - 1) + abs(col - 1)
@@ -53,7 +68,6 @@ class AppearanceTests(unittest.TestCase):
                 expected = 0.25 if distance == 1 else 0.0
                 self.assertAlmostEqual(features[0, 3], expected)
                 self.assertAlmostEqual(context[0, 1], -expected)
-                self.assertEqual(context[0, 3] != 0, distance == 1)
 
     def test_conditional_denoising(self):
         import numpy as np

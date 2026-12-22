@@ -89,7 +89,7 @@ NeuralFX 4.3.0 includes the built-in neural models. Install the DLL, shaders and
 
 The material network estimates asphalt, foliage, paint and metal scores from local linear color and contrast. Low scores represent unknown material. In raytracing mode, material scores modulate screen-space reflection and bounce strengths. Geometry and reflections still come from visible color and depth. Without depth, the color path runs without geometry cues.
 
-The decoder predicts diffuse gain, specular light and texture. A conditional diffusion sampler uses three denoising evaluations on scalar microdetail, starting from deterministic spatial noise. Local detail recovery and appearance contribute to the same signed RGB correction before temporal blending. The final pass applies the combined correction once. An external residual supplied through the renderer API still takes priority.
+The decoder predicts diffuse gain, specular light and texture from material scores, brightness, local detail, surface slope and the angle between the surface and the view. Its synthetic targets follow simple physics: specular light follows Schlick Fresnel with per-material reflectance and roughness, so surfaces facing the camera reflect less than grazing ones; diffuse gain only fills shadows; texture is zero-mean and limited symmetrically so it does not brighten the image. Without depth the angle defaults to facing the camera. A conditional diffusion sampler uses three denoising evaluations on scalar microdetail, starting from deterministic spatial noise. Local detail recovery and appearance contribute to the same signed RGB correction before temporal blending. The final pass applies the combined correction once. An external residual supplied through the renderer API still takes priority.
 
 ### Native motion input
 
@@ -110,6 +110,7 @@ Use `python tools/train_appearance.py --dataset my-scenes` to replace classifier
 | rgb | H × W × 3 float | Linear RGB before appearance in [0, 1] |
 | material | H × W signed integer | −1 ignore, 0 asphalt, 1 foliage, 2 paint, 3 metal, 4 other |
 | slope | H × W float | View normal Y in [−1, 1] |
+| facing | H × W float | Cosine between the view normal and the direction to the camera in [0, 1] |
 | targets | H × W × 3 float | Diffuse gain and specular light in [0, 1], signed microdetail in [−1, 1] before shader scaling |
 
 Ordinary screenshots alone lack these labels and lighting targets. Use aligned reference passes. The loader samples up to 4096 labeled pixels per frame. Temporal gate supervision stays synthetic. The reported lighting and detail errors are relative to predicting zero on the reference channels. They exclude final compositing and display transforms.

@@ -12,6 +12,8 @@ using neuralfx::DepthSelector;
 constexpr DepthCandidate world{0xA0, 2560, 1440};
 constexpr DepthCandidate puddles{0xB0, 1920, 1080};
 constexpr DepthCandidate world_native{0xC0, 1920, 1080};
+constexpr std::uint64_t upscaled_world = 0xD0;
+constexpr DepthCandidate full_size_pass{0xE0, 1920, 1080};
 
 int failures = 0;
 
@@ -65,6 +67,13 @@ void without_scene_the_largest_target_wins() {
     require(copied_after(selector, {puddles}).id == puddles.id, "menu depth alone is still copied");
 }
 
+void scene_depth_outside_capture_falls_back() {
+    DepthSelector selector([] { return std::optional<std::uint64_t>(upscaled_world); });
+    for (int frame = 0; frame < 3; ++frame)
+        require(copied_after(selector, {full_size_pass}).id == full_size_pass.id,
+            "frame " + std::to_string(frame) + " copies a full-size depth when the scene depth never reaches capture");
+}
+
 void lost_scene_target_falls_back() {
     std::optional<std::uint64_t> scene = world.id;
     DepthSelector selector([&] { return scene; });
@@ -81,5 +90,6 @@ int main() {
     same_size_targets_follow_the_scene();
     without_scene_the_largest_target_wins();
     lost_scene_target_falls_back();
+    scene_depth_outside_capture_falls_back();
     return failures == 0 ? 0 : 1;
 }

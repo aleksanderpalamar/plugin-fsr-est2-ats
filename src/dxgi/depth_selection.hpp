@@ -30,6 +30,7 @@ private:
     SceneDepth scene_;
     std::optional<std::uint64_t> remembered_;
     bool remembered_seen_ = false;
+    bool remembered_captured_ = false;
     std::optional<DepthCandidate> copied_;
 };
 }

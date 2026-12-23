@@ -66,10 +66,7 @@ int main() {
     auto muted = neuralfx::parse_config(natural);
     if (muted.photoreal.natural_color != 0.3f) return 30;
     if (neuralfx::make_photoreal_constants(muted, true, false, false, 0, 0.0f).natural_color != 0.3f) return 31;
-    if (defaults.dataset_capture != neuralfx::DatasetCapture::Off) return 32;
-    std::istringstream capture("dataset_capture=on\n");
-    if (neuralfx::parse_config(capture).dataset_capture != neuralfx::DatasetCapture::On) return 33;
-    std::istringstream unknown_capture("dataset_capture=maybe\n");
-    if (neuralfx::parse_config(unknown_capture).dataset_capture != neuralfx::DatasetCapture::Off) return 34;
+    std::istringstream leftover("dataset_capture=on\nnatural_color=0.3\n");
+    if (neuralfx::parse_config(leftover).photoreal.natural_color != 0.3f) return 32;
     return 0;
 }

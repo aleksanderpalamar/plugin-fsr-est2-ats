@@ -289,10 +289,3 @@ target_include_directories(neuralfx_game_scale_variables_tests PRIVATE src)
 target_link_libraries(neuralfx_game_scale_variables_tests PRIVATE neuralfx_upscale)
 add_test(NAME neuralfx_game_scale_variables_tests COMMAND neuralfx_game_scale_variables_tests)
 
-add_executable(neuralfx_dataset_recorder_tests tests/dataset_recorder_tests.cpp src/dataset/dataset_recorder.cpp src/dataset/depth_resample.cpp
-    src/dataset/dataset_file.cpp src/dataset/dataset_schedule.cpp src/common/logger.cpp)
-target_compile_features(neuralfx_dataset_recorder_tests PRIVATE cxx_std_20)
-target_compile_definitions(neuralfx_dataset_recorder_tests PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
-target_include_directories(neuralfx_dataset_recorder_tests PRIVATE src)
-target_link_libraries(neuralfx_dataset_recorder_tests PRIVATE neuralfx_upscale_host d3d11)
-add_test(NAME neuralfx_dataset_recorder_tests COMMAND neuralfx_dataset_recorder_tests)

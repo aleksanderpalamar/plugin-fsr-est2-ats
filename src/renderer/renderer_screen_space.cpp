@@ -5,7 +5,6 @@
 namespace neuralfx {
 void Renderer::render_processed() {
     auto depth = config_.mode == TestMode::Raytracing ? DepthCapture::instance().take_view() : nullptr;
-    record_dataset(depth.Get());
     if (!depth || !render_screen_space(depth.Get())) {
         render_photoreal(resources_.input(), input_encoding());
         return;

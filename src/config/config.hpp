@@ -30,7 +30,6 @@ struct PhotorealSettings {
 };
 
 enum class DepthConvention { Standard, Reversed };
-enum class DatasetCapture { Off, On };
 enum class TraceDebugView { Off, Depth, Normals, Occlusion, Reflection };
 
 struct RaytracingSettings {
@@ -57,7 +56,6 @@ struct Config {
     RaytracingSettings raytracing;
     upscale::UpscaleMode upscale_mode = upscale::UpscaleMode::Auto;
     upscale::QualityProfile upscale_quality = upscale::QualityProfile::Off;
-    DatasetCapture dataset_capture = DatasetCapture::Off;
     std::string lut_path;
 };
 

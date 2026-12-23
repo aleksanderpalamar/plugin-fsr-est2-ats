@@ -101,11 +101,6 @@ constexpr std::array upscale_qualities{
     Choice<upscale::QualityProfile>{"ultra_performance", upscale::QualityProfile::UltraPerformance}
 };
 
-constexpr std::array dataset_captures{
-    Choice<DatasetCapture>{"off", DatasetCapture::Off},
-    Choice<DatasetCapture>{"on", DatasetCapture::On}
-};
-
 template <typename Settings, size_t Count>
 bool assign_parameter(Settings& settings, const std::array<Parameter<Settings>, Count>& table,
     std::string_view key, float value) noexcept {
@@ -140,7 +135,6 @@ void assign(Config& config, std::string_view key, std::string_view value) {
     if (key == "rt_debug") assign_choice(config.raytracing.debug_view, debug_views, value);
     if (key == "upscale_mode") assign_choice(config.upscale_mode, upscale_modes, value);
     if (key == "upscale_quality") assign_choice(config.upscale_quality, upscale_qualities, value);
-    if (key == "dataset_capture") assign_choice(config.dataset_capture, dataset_captures, value);
     auto parsed = parse_number(value);
     if (!parsed) return;
     if (key == "sharpness") config.sharpness = std::clamp(*parsed, 0.0f, 1.0f);

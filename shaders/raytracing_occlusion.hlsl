@@ -27,7 +27,7 @@ float3 SkyAlong(float3 direction) {
     float2 uv = ProjectUv(float3(direction.xy, max(direction.z, 0.01)));
     int2 pixel = UvPixel(saturate(uv));
     bool visible = direction.z > 0.01 && InsideUv(uv) && IsBackground(DeviceDepthAt(pixel));
-    return visible ? SceneColorAt(pixel) : radiance;
+    return visible ? max(SceneColorAt(pixel), minimum_sky) : radiance;
 }
 
 float3 IndirectRayEnd(float3 origin, float3 direction) {

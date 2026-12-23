@@ -242,6 +242,7 @@ add_executable(neuralfx_screen_space_pass_tests
     tests/appearance_scaled_depth_tests.cpp
     tests/weather_gpu_tests.cpp
     tests/weather_wet_gpu_tests.cpp
+    tests/night_sky_gpu_tests.cpp
     src/renderer/appearance_pass.cpp
     src/renderer/engine_motion.cpp
     src/renderer/screen_space_pass.cpp

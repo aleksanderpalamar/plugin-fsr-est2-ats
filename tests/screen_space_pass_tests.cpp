@@ -19,6 +19,7 @@ void weather_reflection_cases(Fixture& fixture);
 void weather_stability_cases(Fixture& fixture);
 void weather_wet_cases(Fixture& fixture);
 void night_sky_occlusion_cases(Fixture& fixture);
+void weather_wet_denoise_cases(Fixture& fixture);
 
 namespace {
 constexpr Band near_ground{Surface::Ground, 3.0f, 5.0f};
@@ -159,7 +160,7 @@ int main() {
     constexpr std::array cases{appearance_cases, ets2_depth_cases, appearance_anchor_cases, photoreal_response_cases, sharpening_budget_cases, natural_color_cases, appearance_fresnel_cases, appearance_scaled_depth_cases, identity_cases, srgb_input_cases, background_cases,
         depth_view_cases, normals_view_cases, reflection_cases, occlusion_cases, sky_fill_cases, bounce_cases,
         weather_condition_cases, weather_reflection_cases, weather_stability_cases, weather_wet_cases,
-        night_sky_occlusion_cases};
+        night_sky_occlusion_cases, weather_wet_denoise_cases};
     int failures = 0;
     for (auto test_case : cases) {
         try {

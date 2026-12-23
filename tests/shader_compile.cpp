@@ -34,5 +34,8 @@ int main() {
     if (!compile(directory / L"appearance.hlsl", "AppearanceMain", "ps_5_0")) return 10;
     if (!compile(directory / L"weather.hlsl", "WeatherCellsMain", "ps_5_0")) return 11;
     if (!compile(directory / L"weather.hlsl", "WeatherStateMain", "ps_5_0")) return 12;
+    if (!compile(directory / L"wet_reflection.hlsl", "WetTraceMain", "ps_5_0")) return 13;
+    if (!compile(directory / L"wet_reflection.hlsl", "WetBlurHorizontalMain", "ps_5_0")) return 14;
+    if (!compile(directory / L"wet_reflection.hlsl", "WetBlurVerticalMain", "ps_5_0")) return 15;
     return 0;
 }

@@ -4,6 +4,7 @@
 #include "renderer/weather_log.hpp"
 #include "renderer/weather_pass.hpp"
 #include "renderer/weather_readback.hpp"
+#include "renderer/wet_reflection_pass.hpp"
 
 #include <d3d11.h>
 #include <filesystem>
@@ -33,6 +34,7 @@ private:
     WeatherPass weather_;
     WeatherReadback readback_;
     WeatherLog weather_log_;
+    WetReflectionPass wet_;
     Microsoft::WRL::ComPtr<ID3D11VertexShader> vertex_;
     Microsoft::WRL::ComPtr<ID3D11PixelShader> pixel_;
     Microsoft::WRL::ComPtr<ID3D11Buffer> constants_;

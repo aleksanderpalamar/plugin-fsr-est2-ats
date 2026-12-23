@@ -140,6 +140,6 @@ float3 ApplyMirror(float3 color, int2 pixel, float3 position, float3 normal, flo
 float3 ApplyReflection(float3 color, int2 pixel, float3 position, float3 normal, float gain, float roughness) {
     if (reflection_strength <= 0.0) return color;
     color = ApplyMirror(color, pixel, position, normal, gain, roughness);
-    color = ApplyWet(color, pixel, position, normal, roughness);
+    color = ApplyWet(color, pixel, position.z);
     return ApplyGlint(color, pixel, position, normal, roughness);
 }

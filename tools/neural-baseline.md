@@ -69,6 +69,37 @@ RX 6600, Proton, ETS2 at 133% render scale, 1920x1080 output, vertical sync on. 
 - `tools/frame_checks.py`: all 258 kept frames have color, labels, slope and facing aligned, finite and in range.
 - GPU training: PyTorch 2.15 with ROCm runs on the RX 6600 only with `HSA_OVERRIDE_GFX_VERSION=10.3.0` in the environment of the training command (gfx1032 is treated as gfx1030); without it every kernel fails with `hipErrorInvalidImage`. A 2048x2048 matrix product takes 2.1 ms, and convolution with gradients works.
 
+## Stage 3, first increment: photos as appearance statistics (not accepted)
+
+Data (development only, never packaged; under `build/photo-data/curated`):
+- Each photo was reviewed by eye on numbered contact sheets (`tools/photo_curation.py`), with the verdict and reason recorded in a decisions file. Licenses: CC0, public domain or CC BY only.
+- Road photos: 302 of 893 accepted. Each is tagged with its weather: 272 dry, 16 snow, 7 wet, 3 fog, 3 dusk, 1 night. Wet roads: 20 of 72. Truck cabins: 17 of 62, not used yet (the converted frames do not separate the cabin from the rest).
+- `tools/photo_reference.py` splits the photos 70/15/15 by a hash of the name. Validation and test photos are never used for training. Sunny and overcast game frames use dry photos, rain frames use wet photos, and other conditions are left out.
+- The frame split from stage 2 is unchanged. The test session was not used.
+
+Model and losses (`tools/refine_*.py`, `tools/train_refine.py`):
+- One-step residual network: color, material, slope and facing in; residual and confidence out. Strength 0 returns the frame exactly.
+- Appearance loss: sliced distance between the output and the photos, per region (asphalt, vegetation, sky), on exposure-free features (log chromaticity, saturation, local contrast at two scales), measured inside each region only. No photo is ever a pixel target.
+- Structure is kept by a local correlation loss and a coarse tone loss.
+
+Results on the 20 validation frames (17 dry, 3 rain), 3000 steps, about 5 minutes each on the RX 6600:
+
+| run | change | gap closed | finding |
+|---|---|---|---|
+| 1 | border loss off | 12% (no geometry 7%, single scale 15%) | blue and orange halos at sky borders; rejected |
+| 2 | border loss at every material border, weight 4 | 2% | network collapses to identity |
+| 3 | border loss at sky borders only, weight 1 | 2% | still collapses |
+| 4 | appearance measured inside regions only | 7% | no visible halo; in rain the sky turns cream (too few wet photos) |
+| 5 | run 4 with appearance weight 4 | 10% | mean change 0.6%; looks like color grading, not a photo |
+| 6 | run 5 plus 2 photos from the user (1 dry, 1 wet); 3 cabin shots kept aside because the region labeler reads the dashboard as asphalt | 13% | mean change 0.4%; still looks like grading; halo ratio up to 24 on average |
+
+Bug fixed with a test: the structure loss returned NaN gradients on clipped white or black pixels.
+
+Limits:
+- Color and local contrast statistics teach tone, not materials or photographic light. Dry asphalt and vegetation barely change.
+- The halo ratio (change next to the sky over change far from it) still reads 7 to 11. Part of that comes from the sky label being one pixel off at half resolution, so the metric needs pixel-exact labels before it can gate a candidate.
+- Not validated: HLSL port, cost on the RX 6600 in game, temporal stability and the blind A/B test. No candidate replaces the shipped network.
+
 ## Open decisions
 
 1. Data for aligned training pairs: the game provides color and depth only, without a high-fidelity reference, albedo or lighting. Options are a controlled renderer with road scenes, unaligned photographs used only as an appearance objective, or both.

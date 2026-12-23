@@ -75,6 +75,23 @@ class CaptureDataset(unittest.TestCase):
                 labels = frame["material"]
         self.assertGreater(np.mean(labels == 0), 0.2)
 
+    def test_convert_reserves_test_sessions_and_keeps_sessions_apart(self):
+        from capture_dataset import convert
+        from capture_format import Projection
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "capture"
+            source.mkdir()
+            names = [f"frame-{1000 + 15 * index}-{index}" for index in range(10)] + ["frame-90000-1"]
+            for name in names:
+                write_ets2_capture(source / f"{name}.nfd", np.full((32, 48, 3), 80, np.uint8), ground_scene())
+            output = Path(folder) / "dataset"
+            convert(source, output, Projection(**ETS2), test_starts={90000})
+            found = {split: sorted(path.stem for path in (output / split).glob("*.npz"))
+                     for split in ("train", "validation", "test")}
+        self.assertEqual(found["test"], ["frame-90000-1"])
+        self.assertEqual(found["validation"], ["frame-1120-8", "frame-1135-9"])
+        self.assertEqual(len(found["train"]), 4)
+
     def test_reads_bgra_color_and_linear_depth(self):
         from capture_format import read_capture
         with tempfile.TemporaryDirectory() as folder:
@@ -129,13 +146,13 @@ class CaptureDataset(unittest.TestCase):
             source.mkdir()
             rgb8 = np.full((32, 48, 3), 80, np.uint8)
             for index in range(5):
-                write_capture(source / f"frame-{index}.nfd", rgb8, ground_scene())
+                write_capture(source / f"frame-{1000 + 100 * index}-{index}.nfd", rgb8, ground_scene())
             output = Path(folder) / "dataset"
             convert(source, output)
             train = sorted((output / "train").glob("*.npz"))
             validation = sorted((output / "validation").glob("*.npz"))
             self.assertEqual((len(train), len(validation)), (4, 1))
-            self.assertTrue((output / "preview" / "frame-0.ppm").exists())
+            self.assertTrue((output / "preview" / "frame-1000-0.ppm").exists())
             with np.load(train[0]) as frame:
                 self.assertIn("facing", frame.files)
                 features, labels, context, targets = frame_samples(frame)

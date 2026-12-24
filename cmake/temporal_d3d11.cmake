@@ -1,8 +1,10 @@
 add_library(neuralfx_upscale_host STATIC src/upscale/resolve_replacement.cpp src/upscale/upscale_stage.cpp
     src/upscale/upscale_runtime.cpp src/upscale/device_ownership.cpp src/upscale/history_reset.cpp src/dxgi/swapchain_access.cpp
+    src/dxgi/scene_feed.cpp
     src/game/game_scale_variables.cpp src/game/render_scale_runtime.cpp
     src/renderer/upscale_inputs.cpp src/renderer/blit_pass.cpp src/renderer/depth_to_float_pass.cpp
     src/renderer/resolve_frame_pass.cpp src/renderer/camera_frame_slot.cpp src/renderer/camera_motion_pass.cpp
+    src/renderer/camera_motion_source.cpp src/renderer/history_motion.cpp
     src/renderer/motion_targets.cpp src/renderer/compute_state.cpp src/upscale/frame_capture.cpp src/upscale/texture_readback.cpp src/upscale/texel_size.cpp
     src/renderer/reactive_mask_pass.cpp)
 target_compile_features(neuralfx_upscale_host PUBLIC cxx_std_20)
@@ -96,6 +98,8 @@ add_executable(neuralfx_scene_tracker_tests
     tests/scene_tracker_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
 )
@@ -136,6 +140,8 @@ add_executable(neuralfx_motion_probe_tests
     src/config/config.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp
@@ -153,6 +159,8 @@ add_executable(neuralfx_upscale_stage_tests
     tests/upscale_stage_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp
@@ -170,6 +178,8 @@ add_executable(neuralfx_upscale_stage_oversized_tests
     tests/upscale_stage_oversized_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp
@@ -201,6 +211,8 @@ add_executable(neuralfx_upscale_stage_auto_capture_tests
     tests/upscale_stage_auto_capture_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp
@@ -230,6 +242,8 @@ add_executable(neuralfx_scene_tracker_device_tests
     tests/scene_tracker_device_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/common/logger.cpp
 )
@@ -274,3 +288,4 @@ target_compile_definitions(neuralfx_game_scale_variables_tests PRIVATE UNICODE _
 target_include_directories(neuralfx_game_scale_variables_tests PRIVATE src)
 target_link_libraries(neuralfx_game_scale_variables_tests PRIVATE neuralfx_upscale)
 add_test(NAME neuralfx_game_scale_variables_tests COMMAND neuralfx_game_scale_variables_tests)
+

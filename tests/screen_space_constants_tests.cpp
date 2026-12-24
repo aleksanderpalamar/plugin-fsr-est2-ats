@@ -32,7 +32,6 @@ void projection_cases() {
 
 void effect_cases() {
     RaytracingSettings settings;
-    settings.reflection_strength = 0.7f;
     settings.occlusion_strength = 0.4f;
     settings.bounce_strength = 0.1f;
     settings.occlusion_radius = 2.0f;
@@ -40,7 +39,6 @@ void effect_cases() {
     settings.max_distance = 120.0f;
     auto constants = make_screen_space_constants(settings, 64, 32, ColorEncoding::Linear);
     require(constants.has_value(), "constants built");
-    require(near(constants->reflection_strength, 0.7f), "reflection strength");
     require(near(constants->occlusion_strength, 0.4f), "occlusion strength");
     require(near(constants->bounce_strength, 0.1f), "bounce strength");
     require(near(constants->occlusion_radius, 2.0f), "occlusion radius");
@@ -54,12 +52,16 @@ void state_cases() {
     auto encoded = make_screen_space_constants(settings, 8, 8, ColorEncoding::Srgb);
     require(linear && linear->decode_input == 0, "linear input is not decoded");
     require(encoded && encoded->decode_input == 1, "sRGB input is decoded");
-    require(linear->depth_convention == 0 && linear->debug_view == 0, "default states");
+    require(linear->depth_convention == 1 && linear->debug_view == 0, "default states");
+    require(near(linear->depth_floor, 0.01f), "depth floor copied");
+    settings.depth = DepthConvention::Standard;
+    require(make_screen_space_constants(settings, 8, 8, ColorEncoding::Linear)->depth_convention == 0,
+        "standard depth flag");
     settings.depth = DepthConvention::Reversed;
-    settings.debug_view = TraceDebugView::Reflection;
+    settings.debug_view = TraceDebugView::Occlusion;
     auto changed = make_screen_space_constants(settings, 8, 8, ColorEncoding::Linear);
     require(changed && changed->depth_convention == 1, "reversed depth flag");
-    require(changed->debug_view == 4, "reflection debug view index");
+    require(changed->debug_view == 3, "occlusion debug view index");
     settings.debug_view = TraceDebugView::Normals;
     require(make_screen_space_constants(settings, 8, 8, ColorEncoding::Linear)->debug_view == 2,
         "normals debug view index");

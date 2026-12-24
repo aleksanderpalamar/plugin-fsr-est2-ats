@@ -18,4 +18,7 @@ __declspec(dllimport) int ScreenshotTest_Writes();
 __declspec(dllimport) int ScreenshotTest_Channel(int);
 __declspec(dllimport) int ScreenshotTest_Width();
 __declspec(dllimport) int ScreenshotTest_Height();
+__declspec(dllimport) std::uint32_t ScreenshotTest_GameWrite();
+__declspec(dllimport) std::uint32_t ScreenshotTest_GameLibrary();
+__declspec(dllimport) int ScreenshotTest_Library();
 }

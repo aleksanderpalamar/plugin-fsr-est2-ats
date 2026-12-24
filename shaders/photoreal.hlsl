@@ -25,5 +25,7 @@ float4 PhotorealMain(PixelInput input) : SV_Target {
     color = ApplySplitToning(color);
     color = CompressSaturation(color);
     color = ApplyLut(color);
+    color = ApplyPhotographicResponse(color);
+    color = ApplyNaturalColor(color);
     return float4(saturate(LinearToSrgb(color)), original.a);
 }

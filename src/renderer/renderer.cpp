@@ -4,6 +4,7 @@
 #include "renderer/photoreal_constants.hpp"
 #include "renderer/capture_policy.hpp"
 #include "dxgi/depth_capture.hpp"
+#include "temporal/scene_tracker.hpp"
 #include "common/logger.hpp"
 
 #include <windows.h>
@@ -91,6 +92,8 @@ void Renderer::reset_unlocked() noexcept {
     vertex_.Reset();
     screen_space_.reset();
     engine_motion_.Reset();
+    camera_motion_.reset();
+    history_source_.reset();
     appearance_.reset();
     DepthCapture::instance().reset();
     context_.Reset();
@@ -123,8 +126,10 @@ void Renderer::ensure_initialized(IDXGISwapChain* swapchain) {
     HRESULT result = initialize(swapchain);
     failed_ = FAILED(result);
     initialized_ = !failed_;
-    if (initialized_ && backend_ == Backend::BuiltIn && config_.mode == TestMode::Raytracing)
+    if (initialized_ && backend_ == Backend::BuiltIn && config_.mode == TestMode::Raytracing) {
         DepthCapture::instance().configure(device_.Get(), resources_.width(), resources_.height());
+        DepthCapture::instance().set_scene_depth([] { return temporal::scene_tracker().scene_depth(); });
+    }
     if (failed_) log("Renderer initialization failed: " + std::to_string(static_cast<unsigned long>(result)));
 }
 
@@ -173,6 +178,11 @@ HRESULT Renderer::initialize_photoreal() {
     HRESULT result = device_->CreateSamplerState(&sampler, &sampler_);
     if (FAILED(result)) return result;
     load_lut();
+    camera_motion_ = std::make_unique<CameraMotionSource>();
+    if (FAILED(camera_motion_->initialize(device_.Get(), module_directory() / L"NeuralFX" / L"shaders"))) {
+        camera_motion_.reset();
+        log("Camera motion unavailable; neural history needs engine motion");
+    }
     return S_OK;
 }
 }

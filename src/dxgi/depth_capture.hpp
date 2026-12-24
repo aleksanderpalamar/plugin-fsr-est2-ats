@@ -1,5 +1,7 @@
 #pragma once
 
+#include "dxgi/depth_selection.hpp"
+
 #include <d3d11.h>
 #include <atomic>
 #include <mutex>
@@ -16,6 +18,7 @@ public:
     void capture(ID3D11DeviceContext* context, ID3D11DepthStencilView* depth) noexcept;
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> take_view() noexcept;
     unsigned copies_per_frame() noexcept;
+    void set_scene_depth(DepthSelector::SceneDepth scene) noexcept;
 
 private:
     bool prepare(const D3D11_TEXTURE2D_DESC& description,
@@ -28,9 +31,12 @@ private:
     Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> view_;
     UINT width_ = 0;
     UINT height_ = 0;
+    UINT copy_width_ = 0;
+    UINT copy_height_ = 0;
     DXGI_FORMAT format_ = DXGI_FORMAT_UNKNOWN;
     bool ready_ = false;
     unsigned copies_ = 0;
     unsigned copies_per_frame_ = 0;
+    DepthSelector selector_;
 };
 }

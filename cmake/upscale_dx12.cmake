@@ -36,6 +36,8 @@ add_executable(neuralfx_upscale_stage_real_tests
     tests/upscale_stage_tests.cpp
     src/dxgi/context_hook.cpp
     src/dxgi/depth_capture.cpp
+    src/dxgi/depth_size.cpp
+    src/dxgi/depth_selection.cpp
     src/renderer/depth_format.cpp
     src/renderer/context_state.cpp
     src/renderer/fullscreen_draw.cpp

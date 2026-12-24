@@ -23,8 +23,7 @@ ComPtr<ID3D11Texture2D> make_texture(ID3D11Device* device, DXGI_FORMAT format, t
 }
 
 HRESULT UpscaleInputs::initialize(ID3D11Device* device, const std::filesystem::path& shader_directory) {
-    HRESULT result = resolve_frame_.initialize(device, shader_directory);
-    if (SUCCEEDED(result)) result = motion_.initialize(device, shader_directory);
+    HRESULT result = motion_.initialize(device, shader_directory);
     if (SUCCEEDED(result)) result = depth_pass_.initialize(device, shader_directory);
     if (SUCCEEDED(result)) result = reactive_pass_.initialize(device, shader_directory);
     return result;
@@ -69,7 +68,8 @@ bool UpscaleInputs::build_reactive_mask(ID3D11DeviceContext* context, const Upsc
     bool kept = sources.keep_previous && previous_valid_;
     if (kept) context->CopyResource(older_.Get(), previous_.Get());
     if (previous_valid_)
-        reactive_pass_.render(context, {color_view_.Get(), previous_view_.Get(), targets_.motion(), reactive_target_.Get()},
+        reactive_pass_.render(context, {color_view_.Get(), previous_view_.Get(), motion_.targets().motion(),
+            reactive_target_.Get()},
             sources.render);
     else
         context->ClearRenderTargetView(reactive_target_.Get(), none);
@@ -86,15 +86,12 @@ std::optional<upscale::FrameResources> UpscaleInputs::prepare(ID3D11DeviceContex
     context->GetDevice(&device);
     if (!device || !ensure(device.Get(), sources)) return std::nullopt;
     ContextState saved(context);
-    if (!targets_.prepare(device.Get(), sources.scene_depth, sources.render)) return std::nullopt;
-    targets_.copy_depth(context, sources.scene_depth);
-    auto* camera = resolve_frame_.run(context, sources.resolve, sources.render);
-    if (!camera) return std::nullopt;
-    motion_.render(context, {targets_.depth(), camera, targets_.motion_target()}, sources.render);
-    depth_pass_.render(context, {targets_.depth(), depth_target_.Get()}, sources.render);
+    if (!motion_.render(context, sources.scene_depth, sources.resolve, sources.render)) return std::nullopt;
+    depth_pass_.render(context, {motion_.targets().depth(), depth_target_.Get()}, sources.render);
     context->CopyResource(color_.Get(), sources.color);
     bool kept = build_reactive_mask(context, sources);
-    return upscale::FrameResources{color_.Get(), depth_.Get(), targets_.motion_texture(), output_.Get(), reactive_.Get(),
+    return upscale::FrameResources{color_.Get(), depth_.Get(), motion_.targets().motion_texture(), output_.Get(),
+        reactive_.Get(),
         kept ? older_.Get() : nullptr};
 }
 }

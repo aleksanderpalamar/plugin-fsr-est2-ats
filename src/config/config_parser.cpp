@@ -55,19 +55,22 @@ constexpr std::array photoreal_parameters{
     Parameter<PhotorealSettings>{"photoreal_sharpness", &PhotorealSettings::photoreal_sharpness, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"tone_strength", &PhotorealSettings::tone_strength, 0.0f, 1.0f},
     Parameter<PhotorealSettings>{"highlight_start", &PhotorealSettings::highlight_start, 0.0f, 1.0f},
-    Parameter<PhotorealSettings>{"highlight_end", &PhotorealSettings::highlight_end, 0.0f, 1.0f}
+    Parameter<PhotorealSettings>{"highlight_end", &PhotorealSettings::highlight_end, 0.0f, 1.0f},
+    Parameter<PhotorealSettings>{"photographic_tone", &PhotorealSettings::photographic_tone, 0.0f, 1.0f},
+    Parameter<PhotorealSettings>{"natural_color", &PhotorealSettings::natural_color, 0.0f, 1.0f}
 };
 
 constexpr std::array raytracing_parameters{
-    Parameter<RaytracingSettings>{"rt_reflection_strength", &RaytracingSettings::reflection_strength, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_occlusion_strength", &RaytracingSettings::occlusion_strength, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_bounce_strength", &RaytracingSettings::bounce_strength, 0.0f, 1.0f},
+    Parameter<RaytracingSettings>{"rt_sky_fill", &RaytracingSettings::sky_fill, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_occlusion_radius", &RaytracingSettings::occlusion_radius, 0.1f, 10.0f},
     Parameter<RaytracingSettings>{"rt_thickness", &RaytracingSettings::thickness, 0.01f, 10.0f},
     Parameter<RaytracingSettings>{"rt_max_distance", &RaytracingSettings::max_distance, 1.0f, 10000.0f},
     Parameter<RaytracingSettings>{"rt_near_plane", &RaytracingSettings::near_plane, 0.001f, 10.0f},
     Parameter<RaytracingSettings>{"rt_far_plane", &RaytracingSettings::far_plane, 1.0f, 1000000.0f},
-    Parameter<RaytracingSettings>{"rt_vertical_fov", &RaytracingSettings::vertical_fov, 10.0f, 150.0f}
+    Parameter<RaytracingSettings>{"rt_vertical_fov", &RaytracingSettings::vertical_fov, 10.0f, 150.0f},
+    Parameter<RaytracingSettings>{"rt_depth_floor", &RaytracingSettings::depth_floor, 0.0f, 0.5f}
 };
 
 constexpr std::array depth_conventions{
@@ -79,8 +82,7 @@ constexpr std::array debug_views{
     Choice<TraceDebugView>{"off", TraceDebugView::Off},
     Choice<TraceDebugView>{"depth", TraceDebugView::Depth},
     Choice<TraceDebugView>{"normals", TraceDebugView::Normals},
-    Choice<TraceDebugView>{"occlusion", TraceDebugView::Occlusion},
-    Choice<TraceDebugView>{"reflection", TraceDebugView::Reflection}
+    Choice<TraceDebugView>{"occlusion", TraceDebugView::Occlusion}
 };
 
 constexpr std::array upscale_modes{

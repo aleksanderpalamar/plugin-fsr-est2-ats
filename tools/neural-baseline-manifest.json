@@ -1,0 +1,5 @@
+{
+  "shaders/appearance_weights.hlsl": "8f8c9493a0d4f5163e25723a401a9111ccebd73067de88b7fce9e417f7b0c235",
+  "shaders/detail_weights.hlsl": "3de5dee922f39c76aaac6518e4e0c8885118d0814174a0d5083c5cc9dc6fde7f",
+  "shaders/weather_weights.hlsl": "db8cf2e8b6a511b47ad55a4c47ca9191ed6c9d4571a3248b502f834b3fcfc418"
+}

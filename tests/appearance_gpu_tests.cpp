@@ -76,6 +76,20 @@ void appearance_cases(Fixture& fixture) {
         vectors.data(), static_cast<UINT>(width * 2 * sizeof(float)));
     require(motion != nullptr, "object motion view");
     require_near(sample(0.42f, nullptr), temporal, 1e-5f, "reproject twelve pixels to the right");
+    pass.invalidate();
+    patch = true;
+    sample(0.42f, nullptr);
+    patch = false;
+    std::vector<float> scaled(width * 2 * height * 2 * 2, 0.0f);
+    for (size_t index = 0; index < scaled.size(); index += 2) scaled[index] = 24.0f;
+    motion = create_input(device, width * 2, height * 2, DXGI_FORMAT_R32G32_FLOAT,
+        scaled.data(), static_cast<UINT>(width * 2 * 2 * sizeof(float)));
+    require(motion != nullptr, "scaled motion view");
+    require_near(sample(0.42f, nullptr), temporal, 1e-5f, "scene-resolution motion is converted to output pixels");
+    pass.invalidate();
+    patch = true;
+    sample(0.42f, nullptr);
+    patch = false;
     vectors[0] = -12.0f;
     motion = create_input(device, width, height, DXGI_FORMAT_R32G32_FLOAT,
         vectors.data(), static_cast<UINT>(width * 2 * sizeof(float)));

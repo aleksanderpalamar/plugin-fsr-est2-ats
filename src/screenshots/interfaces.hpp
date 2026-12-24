@@ -21,6 +21,12 @@ public:
     virtual void ready(std::uint32_t handle, int result) noexcept = 0;
 };
 
+class GameScreenshotClaims {
+public:
+    virtual ~GameScreenshotClaims() = default;
+    virtual bool claim() noexcept = 0;
+};
+
 class ScreenshotTransport {
 public:
     virtual ~ScreenshotTransport() = default;

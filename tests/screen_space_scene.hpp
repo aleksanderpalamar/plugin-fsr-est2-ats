@@ -14,6 +14,7 @@ struct Projection {
     float far_plane = 5000.0f;
     float tan_half_fov = 0.57735f;
     DepthConvention depth = DepthConvention::Standard;
+    float depth_floor = 0.0f;
 };
 
 struct SyntheticScene {
@@ -38,7 +39,8 @@ inline float encode_depth(float view_depth, const Projection& projection) noexce
     float n = projection.near_plane;
     float f = projection.far_plane;
     float standard = f * (view_depth - n) / (view_depth * (f - n));
-    return projection.depth == DepthConvention::Reversed ? 1.0f - standard : standard;
+    return projection.depth == DepthConvention::Reversed
+        ? projection.depth_floor + 1.0f - standard : standard - projection.depth_floor;
 }
 
 inline float background_depth(const Projection& projection) noexcept {

@@ -29,7 +29,9 @@ struct alignas(16) PhotorealConstants {
     NeuralSource neural_source;
     std::uint32_t has_lut;
     float frame_index;
-    float padding[3];
+    float photographic_tone;
+    float natural_color;
+    float padding;
 };
 
 static_assert(sizeof(PhotorealConstants) == 96);
@@ -60,7 +62,9 @@ inline PhotorealConstants make_photoreal_constants(const Config& config,
         neural_available && settings.neural_strength > 0.0f ? NeuralSource::External : NeuralSource::None,
         static_cast<std::uint32_t>(lut_size > 1 && settings.lut_strength > 0.0f),
         frame_index,
-        {0.0f, 0.0f, 0.0f}
+        settings.photographic_tone,
+        settings.natural_color,
+        0.0f
     };
 }
 }

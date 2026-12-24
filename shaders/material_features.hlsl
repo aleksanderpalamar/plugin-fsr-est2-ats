@@ -11,7 +11,11 @@ float4 Neighborhood(int2 pixel) {
         Brightness(SceneColorAt(pixel - int2(0, 1))));
 }
 
-float4 ClassifyMaterial(float3 rgb, float light, float4 neighbors) {
-    float activity = saturate(dot(abs(light - neighbors), float4(1, 1, 1, 1)));
-    return saturate(MaterialScores(float4(rgb, activity)));
+float4 ClassifyMaterial(float3 rgb, float light, float4 neighbors, float slope) {
+    float4 differences = light - neighbors;
+    float activity = saturate(dot(abs(differences), float4(1, 1, 1, 1)));
+    float chroma = max(rgb.r, max(rgb.g, rgb.b)) - min(rgb.r, min(rgb.g, rgb.b));
+    float dark = saturate(max(max(differences.x, differences.y), max(differences.z, differences.w)));
+    float bright = saturate(-min(min(differences.x, differences.y), min(differences.z, differences.w)));
+    return saturate(MaterialScores(float4(rgb, activity), float4(slope, chroma, dark, bright)));
 }

@@ -1,6 +1,9 @@
 #pragma once
 
 #include "renderer/screen_space_constants.hpp"
+#include "renderer/weather_log.hpp"
+#include "renderer/weather_pass.hpp"
+#include "renderer/weather_readback.hpp"
 
 #include <d3d11.h>
 #include <filesystem>
@@ -13,6 +16,7 @@ struct ScreenSpaceTargets {
     ID3D11RenderTargetView* output = nullptr;
     UINT width = 0;
     UINT height = 0;
+    ID3D11ShaderResourceView* weather = nullptr;
 };
 
 class ScreenSpacePass {
@@ -23,6 +27,12 @@ public:
     void reset() noexcept;
 
 private:
+    ID3D11ShaderResourceView* recognize_weather(ID3D11DeviceContext* context,
+        const ScreenSpaceTargets& targets) noexcept;
+
+    WeatherPass weather_;
+    WeatherReadback readback_;
+    WeatherLog weather_log_;
     Microsoft::WRL::ComPtr<ID3D11VertexShader> vertex_;
     Microsoft::WRL::ComPtr<ID3D11PixelShader> pixel_;
     Microsoft::WRL::ComPtr<ID3D11Buffer> constants_;

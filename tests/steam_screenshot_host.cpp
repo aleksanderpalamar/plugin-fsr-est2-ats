@@ -4,6 +4,7 @@
 #include <wrl/client.h>
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <string_view>
 
 namespace {
@@ -48,7 +49,16 @@ void register_game(neuralfx::SteamCallback& game) {
     SteamAPI_ISteamScreenshots_HookScreenshots(SteamAPI_SteamScreenshots_v003(), true);
 }
 
-int exercise(HWND output, bool late_handler) {
+enum class Scenario { SteamKey, LateHandler, GameWrite, GameLibrary };
+
+std::uint32_t press_game_key(Scenario scenario) {
+    if (scenario == Scenario::GameWrite) return ScreenshotTest_GameWrite();
+    return ScreenshotTest_GameLibrary();
+}
+
+int exercise(HWND output, Scenario scenario) {
+    bool late_handler = scenario == Scenario::LateHandler;
+    bool game_key = scenario == Scenario::GameWrite || scenario == Scenario::GameLibrary;
     GameEvents events;
     neuralfx::SteamScreenshotCallback game{2302};
     game.listen(&events);
@@ -76,13 +86,16 @@ int exercise(HWND output, bool late_handler) {
     if (!final_frame(device.Get(), context.Get(), chain.Get())) return 5;
     if (ScreenshotTest_Writes() != 0) return 6;
     if (late_handler) register_game(game);
-    ScreenshotTest_Request();
-    SteamAPI_RunCallbacks();
+    if (game_key && press_game_key(scenario) != 0) return 12;
+    if (!game_key) {
+        ScreenshotTest_Request();
+        SteamAPI_RunCallbacks();
+    }
     if (!final_frame(device.Get(), context.Get(), chain.Get())) return 7;
     std::fprintf(stderr, "game callbacks=%d writes=%d RGB=%d,%d,%d dimensions=%dx%d\n",
         game_requests, ScreenshotTest_Writes(), ScreenshotTest_Channel(0), ScreenshotTest_Channel(1),
         ScreenshotTest_Channel(2), ScreenshotTest_Width(), ScreenshotTest_Height());
-    if (game_requests != 0 || ScreenshotTest_Writes() != 1) return 8;
+    if (game_requests != 0 || ScreenshotTest_Writes() != 1 || ScreenshotTest_Library() != 0) return 8;
     if (ScreenshotTest_Width() != 64 || ScreenshotTest_Height() != 48) return 9;
     int expected[]{64, 128, 191};
     for (int channel = 0; channel < 3; ++channel)
@@ -91,14 +104,24 @@ int exercise(HWND output, bool late_handler) {
     if (game.registered()) return 11;
     return 0;
 }
+
+std::optional<Scenario> scenario(int count, char** arguments) {
+    if (count == 1) return Scenario::SteamKey;
+    if (count != 2) return std::nullopt;
+    std::string_view name = arguments[1];
+    if (name == "--late-handler") return Scenario::LateHandler;
+    if (name == "--game-write") return Scenario::GameWrite;
+    if (name == "--game-library") return Scenario::GameLibrary;
+    return std::nullopt;
+}
 }
 
 int main(int count, char** arguments) {
-    bool late_handler = count == 2 && std::string_view(arguments[1]) == "--late-handler";
-    if (count > 2 || (count == 2 && !late_handler)) return 1;
+    auto chosen = scenario(count, arguments);
+    if (!chosen) return 1;
     auto output = window();
     if (!output) return 1;
-    int result = exercise(output, late_handler);
+    int result = exercise(output, *chosen);
     DestroyWindow(output);
     TerminateProcess(GetCurrentProcess(), static_cast<UINT>(result));
     return result;

@@ -1,6 +1,7 @@
 #include "upscale/upscale_runtime.hpp"
 #include "dxgi/swapchain_hook.hpp"
 #include "dxgi/context_hook.hpp"
+#include "dxgi/scene_feed.hpp"
 #include "dxgi/vtable_patch.hpp"
 #include "diagnostics/frame_tracer.hpp"
 #include "diagnostics/motion_probe.hpp"
@@ -75,6 +76,7 @@ HRESULT STDMETHODCALLTYPE on_present(IDXGISwapChain* swapchain, UINT interval, U
     }
     present_steam_screenshot(swapchain, frame);
     upscale::upscale_present(swapchain);
+    scene_feed_present(swapchain);
     diagnostics::present_motion_probe(swapchain);
     set_plugin_present(false);
     HRESULT result = original_present(swapchain, interval, flags);
@@ -82,6 +84,7 @@ HRESULT STDMETHODCALLTYPE on_present(IDXGISwapChain* swapchain, UINT interval, U
     diagnostics::poll_capture_request();
     diagnostics::trace_present_end(swapchain);
     upscale::upscale_frame_end(swapchain);
+    scene_feed_frame_end(swapchain);
     diagnostics::motion_probe_frame_end(swapchain);
     in_hook = false;
     return result;

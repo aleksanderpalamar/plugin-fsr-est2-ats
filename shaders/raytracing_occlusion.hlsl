@@ -1,58 +1,87 @@
-static const uint occlusion_directions = 4;
-static const uint occlusion_steps = 6;
-static const float occlusion_bias = 0.1;
-static const float occlusion_gain = 2.0;
-static const float max_occlusion_pixels = 96.0;
-static const float tau = 6.28318531;
+static const uint indirect_rays = 6;
+static const uint indirect_steps = 8;
+static const float indirect_hit_bias = 0.02;
+static const float golden_ratio = 0.61803399;
 
-struct Occlusion {
-    float amount;
-    float3 bounce;
+#include "raytracing_screen.hlsl"
+#include "sky_tint.hlsl"
+#include "weather_state.hlsl"
+
+struct IndirectLight {
+    float occlusion;
+    float3 radiance;
 };
 
-float OcclusionRadiusPixels(float view_depth) {
-    return occlusion_radius * size.y / (2.0 * tan_half_fov * view_depth);
+float3 CosineDirection(float3 normal, float2 random) {
+    float3 helper = abs(normal.y) < 0.99 ? float3(0.0, 1.0, 0.0) : float3(1.0, 0.0, 0.0);
+    float3 tangent = normalize(cross(helper, normal));
+    float3 bitangent = cross(normal, tangent);
+    float radius = sqrt(random.x);
+    float angle = full_turn * random.y;
+    return normalize(tangent * (radius * cos(angle)) + bitangent * (radius * sin(angle))
+        + normal * sqrt(max(0.0, 1.0 - random.x)));
 }
 
-Occlusion SampleOcclusion(int2 pixel, float3 position, float3 normal) {
-    Occlusion result;
-    result.amount = 0.0;
-    result.bounce = 0.0;
-    float radius_pixels = OcclusionRadiusPixels(position.z);
-    if (radius_pixels < 1.0) return result;
-    radius_pixels = min(radius_pixels, max_occlusion_pixels);
-    float rotation = InterleavedGradientNoise(float2(pixel));
-    float offset = InterleavedGradientNoise(float2(pixel.yx) + 17.0);
-    float radius_squared = occlusion_radius * occlusion_radius;
+float3 SkyAlong(float3 direction) {
+    float3 radiance = SkyRadiance();
+    float2 uv = ProjectUv(float3(direction.xy, max(direction.z, 0.01)));
+    int2 pixel = UvPixel(saturate(uv));
+    bool visible = direction.z > 0.01 && InsideUv(uv) && IsBackground(DeviceDepthAt(pixel));
+    return visible ? max(SceneColorAt(pixel), minimum_sky) : radiance;
+}
+
+float3 IndirectRayEnd(float3 origin, float3 direction) {
+    float reach = occlusion_radius;
+    if (direction.z < 0.0) reach = min(reach, (origin.z - near_plane) * 0.99 / -direction.z);
+    return origin + direction * reach;
+}
+
+float4 TraceIndirectRay(float3 origin, float3 direction, float jitter) {
+    float3 end = IndirectRayEnd(origin, direction);
     [loop]
-    for (uint direction_index = 0; direction_index < occlusion_directions; ++direction_index) {
-        float angle = (float(direction_index) + rotation) * tau / float(occlusion_directions);
-        float2 direction = float2(cos(angle), sin(angle));
-        [loop]
-        for (uint step_index = 0; step_index < occlusion_steps; ++step_index) {
-            float distance = (float(step_index) + offset) / float(occlusion_steps) * radius_pixels;
-            int2 sample_pixel = pixel + int2(round(direction * max(distance, 1.0)));
-            if (!InsideScreen(sample_pixel)) break;
-            float3 offset_vector = ViewPositionAt(sample_pixel) - position;
-            float distance_squared = dot(offset_vector, offset_vector);
-            if (distance_squared <= 1e-8) continue;
-            float cosine = dot(normal, offset_vector) * rsqrt(distance_squared);
-            float falloff = saturate(1.0 - distance_squared / radius_squared);
-            float weight = max(cosine - occlusion_bias, 0.0) * falloff;
-            if (weight <= 0.0) continue;
-            result.amount += weight;
-            result.bounce += SceneColorAt(sample_pixel) * weight;
-        }
+    for (uint step_index = 0; step_index < indirect_steps; ++step_index) {
+        float3 marched = lerp(origin, end, (float(step_index) + jitter) / float(indirect_steps));
+        float2 uv = ProjectUv(marched);
+        if (!InsideUv(uv)) break;
+        int2 sample_pixel = UvPixel(uv);
+        float device_depth = DeviceDepthAt(sample_pixel);
+        if (IsBackground(device_depth)) break;
+        float scene = LinearDepth(device_depth);
+        if (scene < marched.z - indirect_hit_bias && scene > marched.z - thickness)
+            return float4(SceneColorAt(sample_pixel), 1.0);
     }
-    float normalization = occlusion_gain / float(occlusion_directions * occlusion_steps);
-    result.amount = saturate(result.amount * normalization);
-    result.bounce *= normalization;
-    return result;
+    return float4(SkyAlong(direction), 0.0);
 }
 
-float3 ApplyOcclusion(float3 color, int2 pixel, float3 position, float3 normal, float gain) {
+IndirectLight TraceIndirect(int2 pixel, float3 position, float3 normal) {
+    IndirectLight light;
+    light.occlusion = 0.0;
+    light.radiance = 0.0;
+    float2 random = float2(InterleavedGradientNoise(float2(pixel)),
+        InterleavedGradientNoise(float2(pixel.yx) + 17.0));
+    float3 origin = position + normal * max(indirect_hit_bias, 0.002 * position.z);
+    [loop]
+    for (uint ray = 0; ray < indirect_rays; ++ray) {
+        float2 sequence = frac(random + float2(golden_ratio, 1.0 / float(indirect_rays)) * float(ray));
+        float jitter = InterleavedGradientNoise(float2(pixel) + float(ray) * 7.0);
+        float4 sample = TraceIndirectRay(origin, CosineDirection(normal, sequence), jitter);
+        light.occlusion += sample.a;
+        light.radiance += sample.rgb;
+    }
+    light.occlusion /= float(indirect_rays);
+    light.radiance /= float(indirect_rays);
+    return light;
+}
+
+float3 ApplyIndirect(float3 color, int2 pixel, float3 position, float3 normal, float gain) {
     if (occlusion_strength <= 0.0 && bounce_strength <= 0.0) return color;
-    Occlusion occlusion = SampleOcclusion(pixel, position, normal);
-    float visibility = 1.0 - occlusion_strength * occlusion.amount;
-    return color * visibility + color * occlusion.bounce * bounce_strength * gain;
+    IndirectLight light = TraceIndirect(pixel, position, normal);
+    float3 relative = clamp(light.radiance / SkyRadiance(), 0.0, 2.0);
+    float brightness = dot(relative, linear_luma);
+    float lost = saturate(1.0 - brightness);
+    float3 tint = relative / max(brightness, 0.05) - 1.0;
+    float loss = occlusion_strength * WeatherMix(float4(0.8, 1.25, 1.25, 0.5), 1.0) * lost;
+    float3 fill = loss > 0.0 && sky_fill > 0.0 ? SkyTint() * sky_fill * loss : 0.0;
+    float bounce = bounce_strength * gain * WeatherMix(float4(1.0, 0.8, 0.8, 0.5), 1.0) * light.occlusion;
+    return color * max(1.0 - loss + fill, 0.0) * max(1.0 + bounce * tint, 0.0);
 }

@@ -30,10 +30,9 @@ struct PhotorealSettings {
 };
 
 enum class DepthConvention { Standard, Reversed };
-enum class TraceDebugView { Off, Depth, Normals, Occlusion, Reflection };
+enum class TraceDebugView { Off, Depth, Normals, Occlusion };
 
 struct RaytracingSettings {
-    float reflection_strength = 0.30f;
     float occlusion_strength = 0.30f;
     float bounce_strength = 0.25f;
     float sky_fill = 0.5f;

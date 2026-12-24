@@ -91,12 +91,12 @@ void weather_stability_cases(Fixture& fixture) {
 void weather_reflection_cases(Fixture& fixture) {
     constexpr Pixel asphalt{0.14f, 0.14f, 0.14f, 1.0f};
     auto plain = floor_scene(asphalt, false, true);
-    require_near(channel_gain(plain, reflect(fixture, plain, sunny), ground_before_wall, 0), 0.0f, 0.01f,
+    require_near(channel_gain(plain, reflect(fixture, plain, sunny), ground_before_wall, 0), 0.0f, 0.002f,
         "dry asphalt does not mirror the red wall");
     auto sun = floor_scene(asphalt, true, true);
-    require_above(channel_gain(sun, reflect(fixture, sun, sunny), ground_before_wall, 1), 0.01f,
-        "asphalt catches the sun glint on a sunny day");
+    require_near(channel_gain(sun, reflect(fixture, sun, sunny), ground_before_wall, 1), 0.0f, 0.002f,
+        "asphalt gets no sun glint from the plugin");
     auto paint = floor_scene({0.04f, 0.07f, 0.68f, 1.0f}, false);
-    require_above(channel_gain(paint, reflect(fixture, paint, sunny), ground_before_wall, 0), 0.03f,
-        "paint still mirrors the red wall");
+    require_near(channel_gain(paint, reflect(fixture, paint, sunny), ground_before_wall, 0), 0.0f, 0.002f,
+        "paint does not mirror the red wall");
 }

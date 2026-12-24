@@ -1,4 +1,3 @@
-#include "reflection_refinement_tests.hpp"
 #include "screen_space_debug_tests.hpp"
 
 #include <iostream>
@@ -18,8 +17,7 @@ int main() {
         std::cerr << "Screen-space pass initialization failed\n";
         return 2;
     }
-    constexpr std::array cases{refinement_toward_cases, refinement_away_cases,
-        debug_srgb_cases, debug_unorm_cases};
+    constexpr std::array cases{debug_srgb_cases, debug_unorm_cases};
     int failures = 0;
     for (auto test_case : cases) {
         try {

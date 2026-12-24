@@ -38,7 +38,6 @@ inline RaytracingSettings settings_for(const Projection& projection) {
     settings.depth = projection.depth;
     settings.depth_floor = projection.depth_floor;
     settings.max_distance = 100.0f;
-    settings.reflection_strength = 0.0f;
     settings.occlusion_strength = 0.0f;
     settings.bounce_strength = 0.0f;
     return settings;

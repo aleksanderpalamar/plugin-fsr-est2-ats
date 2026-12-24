@@ -13,7 +13,6 @@ cbuffer ScreenSpaceParameters : register(b0) {
     float max_distance;
     float thickness;
     float occlusion_radius;
-    float reflection_strength;
     float occlusion_strength;
     float bounce_strength;
     uint depth_convention;
@@ -24,7 +23,7 @@ cbuffer ScreenSpaceParameters : register(b0) {
     float neural_strength;
     float sky_fill;
     float depth_floor;
-    float2 constants_padding;
+    float3 constants_padding;
 };
 
 struct PixelInput {

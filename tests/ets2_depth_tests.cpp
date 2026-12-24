@@ -17,7 +17,6 @@ Projection measured_ets2_projection() {
 
 RaytracingSettings default_settings(TraceDebugView view) {
     RaytracingSettings settings;
-    settings.reflection_strength = 0.0f;
     settings.occlusion_strength = 0.0f;
     settings.bounce_strength = 0.0f;
     settings.debug_view = view;

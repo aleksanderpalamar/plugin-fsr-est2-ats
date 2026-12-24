@@ -77,19 +77,18 @@ inline ComPtr<ID3D11ShaderResourceView> weather_override(ID3D11Device* device,
 inline std::vector<Pixel> reflect(Fixture& fixture, const SyntheticScene& scene, const Pixel& condition) {
     auto* device = fixture.gpu.device.Get();
     auto settings = settings_for(Projection{});
-    settings.reflection_strength = 1.0f;
     auto color = float_color(fixture, scene);
     auto depth = create_input(device, width, height, DXGI_FORMAT_R32_FLOAT,
         scene.device_depth.data(), static_cast<UINT>(width * sizeof(float)));
     auto weather = weather_override(device, condition, {0.5f, 0.6f, 0.8f, 1.0f});
     auto target = create_float_target(device, width, height);
-    require(color && depth && weather && target, "reflection resources");
+    require(color && depth && weather && target, "raytracing resources");
     auto constants = constants_for(settings);
     constants.neural_strength = 1.0f;
     fixture.pass.render(fixture.gpu.context.Get(),
         {color.Get(), depth.Get(), target->view.Get(), width, height, weather.Get()}, constants);
     auto pixels = read_pixels(fixture.gpu, target->texture.Get(), width, height);
-    require(pixels.has_value(), "reflection read back");
+    require(pixels.has_value(), "raytracing read back");
     return *pixels;
 }
 

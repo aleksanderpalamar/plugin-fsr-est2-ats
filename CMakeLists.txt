@@ -130,7 +130,6 @@ add_library(dxgi SHARED
     src/renderer/weather_pass.cpp
     src/renderer/weather_readback.cpp
     src/renderer/weather_log.cpp
-    src/renderer/wet_reflection_pass.cpp
     src/renderer/fullscreen_draw.cpp
     src/gpu/shader_compiler.cpp
     src/renderer/resource_manager.cpp
@@ -240,7 +239,6 @@ add_executable(neuralfx_screen_space_pass_tests
     src/renderer/weather_pass.cpp
     src/renderer/weather_readback.cpp
     src/renderer/weather_log.cpp
-    src/renderer/wet_reflection_pass.cpp
     src/renderer/fullscreen_draw.cpp
     src/gpu/shader_compiler.cpp
     src/common/logger.cpp

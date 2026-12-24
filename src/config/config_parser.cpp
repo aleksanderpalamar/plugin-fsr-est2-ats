@@ -61,7 +61,6 @@ constexpr std::array photoreal_parameters{
 };
 
 constexpr std::array raytracing_parameters{
-    Parameter<RaytracingSettings>{"rt_reflection_strength", &RaytracingSettings::reflection_strength, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_occlusion_strength", &RaytracingSettings::occlusion_strength, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_bounce_strength", &RaytracingSettings::bounce_strength, 0.0f, 1.0f},
     Parameter<RaytracingSettings>{"rt_sky_fill", &RaytracingSettings::sky_fill, 0.0f, 1.0f},
@@ -83,8 +82,7 @@ constexpr std::array debug_views{
     Choice<TraceDebugView>{"off", TraceDebugView::Off},
     Choice<TraceDebugView>{"depth", TraceDebugView::Depth},
     Choice<TraceDebugView>{"normals", TraceDebugView::Normals},
-    Choice<TraceDebugView>{"occlusion", TraceDebugView::Occlusion},
-    Choice<TraceDebugView>{"reflection", TraceDebugView::Reflection}
+    Choice<TraceDebugView>{"occlusion", TraceDebugView::Occlusion}
 };
 
 constexpr std::array upscale_modes{

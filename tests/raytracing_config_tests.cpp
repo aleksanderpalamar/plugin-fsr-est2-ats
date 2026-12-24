@@ -23,13 +23,12 @@ RaytracingSettings parse(const std::string& text) {
 }
 
 void parsing_cases() {
-    auto settings = parse("rt_reflection_strength=0.6\nrt_occlusion_strength=0.4\n"
+    auto settings = parse("rt_occlusion_strength=0.4\n"
         "rt_bounce_strength=0.2\nrt_occlusion_radius=2.5\nrt_thickness=0.75\n"
         "rt_max_distance=400\nrt_near_plane=0.05\nrt_far_plane=8000\nrt_vertical_fov=70\nrt_sky_fill=0.7\n"
         "rt_depth_floor=0.02\n");
     require(near(settings.sky_fill, 0.7f), "sky fill parsed");
     require(near(RaytracingSettings{}.sky_fill, 0.5f), "sky fill default");
-    require(near(settings.reflection_strength, 0.6f), "reflection strength parsed");
     require(near(settings.occlusion_strength, 0.4f), "occlusion strength parsed");
     require(near(settings.bounce_strength, 0.2f), "bounce strength parsed");
     require(near(settings.occlusion_radius, 2.5f), "occlusion radius parsed");
@@ -50,9 +49,9 @@ void ets2_projection_cases() {
 }
 
 void clamping_cases() {
-    auto settings = parse("rt_reflection_strength=3\nrt_occlusion_strength=-1\n"
+    auto settings = parse("rt_bounce_strength=3\nrt_occlusion_strength=-1\n"
         "rt_vertical_fov=500\nrt_near_plane=0\nrt_thickness=nan\n");
-    require(near(settings.reflection_strength, 1.0f), "strength clamped to one");
+    require(near(settings.bounce_strength, 1.0f), "strength clamped to one");
     require(near(settings.occlusion_strength, 0.0f), "strength clamped to zero");
     require(near(settings.vertical_fov, 150.0f), "field of view clamped");
     require(settings.near_plane > 0.0f, "near plane stays positive");
@@ -72,8 +71,9 @@ void enum_cases() {
     require(parse("rt_debug=normals\n").debug_view == TraceDebugView::Normals, "normals view parsed");
     require(parse("rt_debug=occlusion\n").debug_view == TraceDebugView::Occlusion,
         "occlusion view parsed");
-    require(parse("rt_debug=reflection\n").debug_view == TraceDebugView::Reflection,
-        "reflection view parsed");
+    auto leftover = parse("rt_reflection_strength=0.6\nrt_debug=reflection\nrt_occlusion_strength=0.4\n");
+    require(leftover.debug_view == TraceDebugView::Off, "the removed reflection view falls back to off");
+    require(near(leftover.occlusion_strength, 0.4f), "settings after a removed reflection line still load");
     require(parse("rt_debug=everything\n").debug_view == TraceDebugView::Off, "unknown view ignored");
 }
 
@@ -82,7 +82,7 @@ void live_refresh_cases() {
     active.enabled = true;
     active.mode = TestMode::Raytracing;
     std::istringstream input("enabled=false\nmode=hook\nsharpness=0.2\nexposure_ev=0.5\n"
-        "lut_path=other.cube\nrt_reflection_strength=0.9\nrt_debug=normals\n");
+        "lut_path=other.cube\nrt_occlusion_strength=0.9\nrt_debug=normals\n");
     Config reloaded = parse_config(input);
     refresh_live_settings(active, reloaded);
     require(active.enabled, "enabled state survives reload");
@@ -90,7 +90,7 @@ void live_refresh_cases() {
     require(near(active.sharpness, 0.2f), "sharpness reloaded");
     require(near(active.photoreal.exposure_ev, 0.5f), "photoreal settings reloaded");
     require(active.lut_path == "other.cube", "LUT path reloaded");
-    require(near(active.raytracing.reflection_strength, 0.9f), "ray tracing settings reloaded");
+    require(near(active.raytracing.occlusion_strength, 0.9f), "ray tracing settings reloaded");
     require(active.raytracing.debug_view == TraceDebugView::Normals, "debug view reloaded");
 }
 }

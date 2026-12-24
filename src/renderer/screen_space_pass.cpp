@@ -21,8 +21,6 @@ HRESULT ScreenSpacePass::initialize(ID3D11Device* device,
     if (FAILED(result)) return result;
     if (FAILED(weather_.initialize(device, shader_directory)))
         log("Weather recognition unavailable; lighting uses neutral weather");
-    if (FAILED(wet_.initialize(device, shader_directory)))
-        log("Wet road reflection unavailable");
     return S_OK;
 }
 
@@ -44,14 +42,11 @@ void ScreenSpacePass::render(ID3D11DeviceContext* context, const ScreenSpaceTarg
     if (!context || !pixel_ || !constants_) return;
     context->UpdateSubresource(constants_.Get(), 0, nullptr, &constants, 0, 0);
     auto* weather = recognize_weather(context, targets);
-    auto* wet = wet_.render(context, {vertex_.Get(), targets.color, targets.depth, weather, constants_.Get(),
-        targets.width, targets.height});
-    draw_fullscreen(context, {vertex_.Get(), pixel_.Get(), {targets.color, targets.depth, weather, wet},
+    draw_fullscreen(context, {vertex_.Get(), pixel_.Get(), {targets.color, targets.depth, weather},
         targets.output, constants_.Get(), nullptr, targets.width, targets.height});
 }
 
 void ScreenSpacePass::reset() noexcept {
-    wet_.reset();
     weather_.reset();
     readback_.reset();
     constants_.Reset();

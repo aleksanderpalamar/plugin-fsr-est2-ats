@@ -1,13 +1,12 @@
 #include "raytracing_common.hlsl"
 #include "raytracing_normals.hlsl"
 #include "raytracing_occlusion.hlsl"
-#include "raytracing_reflection.hlsl"
 #include "raytracing_debug.hlsl"
 
 #include "raytracing_material.hlsl"
 
 bool HasEffects() {
-    return reflection_strength > 0.0 || occlusion_strength > 0.0 || bounce_strength > 0.0;
+    return occlusion_strength > 0.0 || bounce_strength > 0.0;
 }
 
 float4 TraceMain(PixelInput input) : SV_Target {
@@ -21,8 +20,6 @@ float4 TraceMain(PixelInput input) : SV_Target {
     if (skipped || !HasEffects()) return float4(color, original.a);
     float3 position = ViewPosition(PixelUv(pixel), view_depth);
     float3 normal = ViewNormal(pixel, position);
-    SurfaceResponse surface = MaterialResponse(pixel, color, normal.y);
-    color = ApplyIndirect(color, pixel, position, normal, surface.gain.x);
-    color = ApplyReflection(color, pixel, position, normal, surface.gain.y, surface.roughness);
+    color = ApplyIndirect(color, pixel, position, normal, BounceGain(pixel, color, normal.y));
     return float4(saturate(color), original.a);
 }

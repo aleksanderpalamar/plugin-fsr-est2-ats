@@ -21,7 +21,6 @@ struct alignas(16) ScreenSpaceConstants {
     float max_distance;
     float thickness;
     float occlusion_radius;
-    float reflection_strength;
     float occlusion_strength;
     float bounce_strength;
     std::uint32_t depth_convention;
@@ -32,7 +31,7 @@ struct alignas(16) ScreenSpaceConstants {
     float neural_strength;
     float sky_fill;
     float depth_floor;
-    float padding[2];
+    float padding[3];
 };
 
 static_assert(sizeof(ScreenSpaceConstants) == 96);
@@ -56,7 +55,6 @@ inline std::optional<ScreenSpaceConstants> make_screen_space_constants(
         settings.max_distance,
         settings.thickness,
         settings.occlusion_radius,
-        settings.reflection_strength,
         settings.occlusion_strength,
         settings.bounce_strength,
         static_cast<std::uint32_t>(settings.depth),
@@ -65,7 +63,7 @@ inline std::optional<ScreenSpaceConstants> make_screen_space_constants(
         0, 0, 0.0f,
         settings.sky_fill,
         settings.depth_floor,
-        {0.0f, 0.0f}
+        {0.0f, 0.0f, 0.0f}
     };
 }
 }
